@@ -9,7 +9,7 @@ Blarf
 Silly face filters, no ads
 
 ## Promotional text (170): 166
-No ads. No tracking. No accounts. Blarf never even goes online, so your face stays on your phone. 38 silly face filters, free for real. Open wide and blarf a rainbow!
+No ads. No tracking. No accounts. Blarf never even goes online, so your face stays on your phone. 39 silly face filters, free for real. Open wide and blarf a rainbow!
 
 ## Keywords (100): 98
 Comma-separated, no spaces after commas. Apple already searches the name and subtitle, so these don't repeat them.
@@ -18,7 +18,7 @@ Comma-separated, no spaces after commas. Apple already searches the name and sub
 face filters,funny,silly,selfie,camera effects,mask,dog ears,alien,rainbow,kids,no ads,photo booth
 ```
 
-## Description (4000): 3116
+## Description (4000): 3214
 
 Silly face filters with nothing sneaky attached. No ads. No tracking. No accounts. Nothing ever leaves your phone.
 
@@ -36,13 +36,14 @@ FREE. REALLY.
 No price. No in-app purchases. No "premium" filters. No subscription hiding behind a free trial. No ads, ever. Every filter is yours from the first tap.
 
 OPEN YOUR MOUTH. BLARF A RAINBOW.
-Swipe through 38 filters that follow your face in 3D, and most of them react when you make a face back:
+Swipe through 39 filters that follow your face in 3D, and most of them react when you make a face back:
 • Blarf: open wide and a rainbow pours out
 • Pup: floppy ears and a nose, and a tongue when you open your mouth
 • Googly: giant googly eyes that slosh around when you shake your head
 • Bubblegum: pucker up to blow a bubble that grows and grows… then POPS
 • Cool: raise your eyebrows and pixel shades drop onto your face
 • Big Nose, Big Eyes, Big Head, Big Mouth and Pinchy: funhouse-mirror faces that stretch and squish when you make faces
+• Squishy: your face is putty. Drag it on the screen to pull your nose out or stretch your cheeks
 • Dragon: open your mouth and breathe fire
 • Steamy: frown and your face goes red, with steam out of your ears
 • Boo: open wide and a BOO! comes out

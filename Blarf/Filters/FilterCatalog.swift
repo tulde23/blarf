@@ -12,6 +12,7 @@ enum FilterCatalog {
         PinchyFilter(),
         BigHeadFilter(),
         BigMouthFilter(),
+        SquishyFilter(),
         BunnyFilter(),
         KittyFilter(),
         PiggyFilter(),

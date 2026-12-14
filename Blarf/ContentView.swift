@@ -14,6 +14,11 @@ struct ContentView: View {
     @State private var picked: PhotosPickerItem?
     @State private var editing: TakenPhoto?
 
+    /// A finger squishing the face, with the Squishy filter on.
+    @State private var squishing = false
+    private var squishy: SquishyFilter? { FilterCatalog.filter(id: "squishy") as? SquishyFilter }
+    private var isSquishy: Bool { selected == "squishy" }
+
     private struct TakenPhoto: Identifiable {
         let id = UUID()
         let image: UIImage
@@ -23,6 +28,7 @@ struct ContentView: View {
         ZStack {
             if camera.isSupported {
                 CameraView(camera: camera).ignoresSafeArea()
+                    .gesture(squishDrag, including: isSquishy ? .all : .none)
             } else {
                 Text("Blarf needs an iPhone with Face ID to track your face.")
                     .multilineTextAlignment(.center)
@@ -35,6 +41,9 @@ struct ContentView: View {
                 .allowsHitTesting(false)
 
             VStack(spacing: 16) {
+                if isSquishy {
+                    squishBar
+                }
                 Spacer()
                 if let problem = camera.problem {
                     Text(problem)
@@ -75,6 +84,7 @@ struct ContentView: View {
         }
         .onChange(of: selected) { _, id in
             camera.use(FilterCatalog.filter(id: id))
+            if id == "squishy" { squishy?.reset() }
         }
         .onChange(of: picked) { _, item in
             guard let item else { return }
@@ -97,6 +107,46 @@ struct ContentView: View {
                 camera.pause()
             }
         }
+    }
+
+    /// Drag on the face to stretch it (Squishy only).
+    private var squishDrag: some Gesture {
+        DragGesture(minimumDistance: 0)
+            .onChanged { drag in
+                if !squishing {
+                    squishing = true
+                    squishy?.fingerDown(at: drag.startLocation)
+                }
+                squishy?.fingerMoved(to: drag.location)
+            }
+            .onEnded { _ in
+                squishing = false
+                squishy?.fingerUp()
+            }
+    }
+
+    private var squishBar: some View {
+        HStack {
+            Text("Drag your face to squish it!")
+                .font(.system(.subheadline, design: .rounded).weight(.bold))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(.ultraThinMaterial, in: Capsule())
+            Spacer()
+            Button {
+                squishy?.reset()
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            } label: {
+                Label("Reset", systemImage: "arrow.counterclockwise")
+                    .font(.system(.subheadline, design: .rounded).weight(.bold))
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(.ultraThinMaterial, in: Capsule())
+            }
+            .foregroundStyle(.white)
+        }
+        .padding(.horizontal)
+        .padding(.top, 8)
     }
 
     private func takePhoto() {
