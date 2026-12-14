@@ -27,6 +27,12 @@ OUT = STORE / "out"
 BUILD = STORE / "build"
 CAPTURES = STORE / "captures"
 ICONSET = ROOT / "Blarf" / "Assets.xcassets" / "AppIcon.appiconset"
+BLOBSET = ROOT / "Blarf" / "Assets.xcassets" / "LaunchBlob.imageset"
+
+# The launch screen's blob: 147×153.67 points, drawn from the mascot's box (30, 25) 220×230.
+# SplashView.swift starts from exactly this picture, so change the two together.
+BLOB_3X = (441, 461)
+BLOB_2X = (294, 307)
 
 ICON = 1024
 SHOT_W, SHOT_H = 1320, 2868  # App Store Connect's 6.9" iPhone size, portrait
@@ -140,7 +146,21 @@ h1 {{
 </body></html>"""
 
 
-def render(page: str, name: str, width: int, height: int, profile: str) -> Path:
+def blob_html() -> str:
+    """The blob alone, mouth open, no rainbow, on a transparent background."""
+    drawing = (STORE / "mascot.svg.txt").read_text(encoding="utf-8").split("-->", 1)[1]
+    body = "\n".join(line for line in drawing.splitlines()
+                     if "stroke-linecap" not in line and "<path d=\"M196" not in line
+                     and "</g>" not in line and "cx=\"318\"" not in line and "cx=\"250\"" not in line)
+    w, h = BLOB_3X
+    return f"""<!doctype html><html><head><meta charset="utf-8"><style>
+html, body {{ margin: 0; width: {w}px; height: {h}px; overflow: hidden; background: transparent; }}
+</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="30 25 220 230">{body}</svg>
+</body></html>"""
+
+
+def render(page: str, name: str, width: int, height: int, profile: str, transparent: bool = False) -> Path:
     BUILD.mkdir(exist_ok=True)
     source = BUILD / f"{name}.html"
     source.write_text(page, encoding="utf-8")
@@ -150,7 +170,8 @@ def render(page: str, name: str, width: int, height: int, profile: str) -> Path:
             chrome(), "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
             f"--user-data-dir={profile}", "--force-device-scale-factor=1",
             "--allow-file-access-from-files", f"--window-size={width},{height}",
-            f"--screenshot={raw}", source.as_uri(),
+            f"--screenshot={raw}", *(["--default-background-color=00000000"] if transparent else []),
+            source.as_uri(),
         ],
         check=True, capture_output=True,
     )
@@ -159,7 +180,10 @@ def render(page: str, name: str, width: int, height: int, profile: str) -> Path:
         sys.exit(f"{name}: Chrome drew {image.size}, expected {(width, height)}")
     OUT.mkdir(exist_ok=True)
     final = OUT / f"{name}.png"
-    image.convert("RGB").save(final, optimize=True)  # RGB: no alpha channel
+    if transparent:
+        image.convert("RGBA").save(final, optimize=True)
+    else:
+        image.convert("RGB").save(final, optimize=True)  # RGB: no alpha channel
     return final
 
 
@@ -169,6 +193,12 @@ def main() -> None:
         icon = render(icon_html(), "icon-1024", ICON, ICON, profile)
         shutil.copyfile(icon, ICONSET / "AppIcon.png")
         print(f"icon      {icon.relative_to(ROOT)}  (and Blarf/Assets.xcassets/AppIcon.appiconset/AppIcon.png)")
+
+        blob = render(blob_html(), "launch-blob", *BLOB_3X, profile, transparent=True)
+        BLOBSET.mkdir(exist_ok=True)
+        shutil.copyfile(blob, BLOBSET / "LaunchBlob@3x.png")
+        Image.open(blob).resize(BLOB_2X, Image.LANCZOS).save(BLOBSET / "LaunchBlob@2x.png", optimize=True)
+        print("blob      Blarf/Assets.xcassets/LaunchBlob.imageset (@2x, @3x)")
 
         missing = []
         for screen in screens:

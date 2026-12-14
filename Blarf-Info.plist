@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merged into the generated Info.plist (INFOPLIST_FILE). Kept outside Blarf/ so it isn't copied
+     into the app as a resource. Only what build settings can't express lives here. -->
+<plist version="1.0">
+<dict>
+	<!-- The still screen iOS shows while Blarf opens: the blob, centered on blue. SplashView
+	     starts from exactly this picture and animates on from it. -->
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+		<key>UIImageName</key>
+		<string>LaunchBlob</string>
+		<key>UIImageRespectsSafeAreaInsets</key>
+		<false/>
+	</dict>
+</dict>
+</plist>

@@ -95,33 +95,65 @@ struct ContentView: View {
     }
 }
 
-/// The row of filters along the bottom.
+/// The filters along the bottom, as a carousel: whichever filter sits in the middle, right above
+/// the shutter, is the one on your face. Swipe to change it (it snaps, with a tick for each
+/// filter), or tap one to bring it to the middle. Its name shows above the row.
 private struct FilterPicker: View {
     @Binding var selected: String
+    /// The filter scrolled to the middle; drives `selected`.
+    @State private var centered: String?
+
+    private let size: CGFloat = 64
+    private let spacing: CGFloat = 14
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 14) {
-                ForEach(FilterCatalog.all) { filter in
-                    Button {
-                        selected = filter.id
-                        UISelectionFeedbackGenerator().selectionChanged()
-                    } label: {
-                        VStack(spacing: 4) {
-                            Text(filter.icon)
-                                .font(.system(size: 34))
-                                .frame(width: 64, height: 64)
-                                .background(.ultraThinMaterial, in: Circle())
-                                .overlay(Circle().stroke(selected == filter.id ? Color.yellow : .clear, lineWidth: 3))
-                            Text(filter.name)
-                                .font(.caption.bold())
-                                .foregroundStyle(.white)
+        VStack(spacing: 10) {
+            Text(FilterCatalog.filter(id: selected).name)
+                .font(.system(.headline, design: .rounded).weight(.bold))
+                .foregroundStyle(.black)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 4)
+                .background(Color.yellow, in: Capsule())
+                .contentTransition(.opacity)
+                .animation(.snappy, value: selected)
+                .accessibilityHidden(true)
+
+            GeometryReader { geo in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(spacing: spacing) {
+                        ForEach(FilterCatalog.all) { filter in
+                            let isCentered = filter.id == selected
+                            Button {
+                                withAnimation(.snappy) { centered = filter.id }
+                            } label: {
+                                Text(filter.icon)
+                                    .font(.system(size: 34))
+                                    .frame(width: size, height: size)
+                                    .background(.ultraThinMaterial, in: Circle())
+                                    .overlay(Circle().stroke(isCentered ? Color.yellow : .clear, lineWidth: 3))
+                                    .scaleEffect(isCentered ? 1.12 : 0.88)
+                                    .opacity(isCentered ? 1 : 0.8)
+                                    .animation(.snappy, value: isCentered)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(filter.name)
+                            .accessibilityAddTraits(isCentered ? .isSelected : [])
                         }
                     }
-                    .buttonStyle(.plain)
+                    .scrollTargetLayout()
                 }
+                // Room either side so the first and last filters can reach the middle.
+                .contentMargins(.horizontal, (geo.size.width - size) / 2, for: .scrollContent)
+                .scrollTargetBehavior(.viewAligned)
+                .scrollPosition(id: $centered, anchor: .center)
             }
-            .padding(.horizontal)
+            .frame(height: size * 1.15)
+        }
+        .onAppear { centered = selected }
+        .onChange(of: centered) { _, id in
+            guard let id, id != selected else { return }
+            selected = id
+            UISelectionFeedbackGenerator().selectionChanged()
         }
     }
 }
