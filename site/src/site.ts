@@ -2,8 +2,8 @@
 export const site = {
   name: 'Blarf',
   url: 'https://blarf.admonis.app',
-  // TODO: the real support address. It appears on the support and privacy pages.
-  email: 'blarf@admonis.app',
+  // The support address. It appears in the footer and on the support and privacy pages.
+  email: 'support@admonis.app',
   // The day the privacy policy last changed.
   policyDate: 'December 14, 2026',
   // Set to the App Store link once the app is live; until then the pages say "coming soon".
