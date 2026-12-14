@@ -36,4 +36,3 @@ The landmark positions in `FaceSpot` are estimates; tune them by eye on a phone.
 
 - Video recording (ARSCNView + AVAssetWriter, or ReplayKit)
 - Face paint: a texture drawn in ARKit's face UV layout on `Parts.faceMesh`
-- An app icon (the App Store needs one before the first upload)
