@@ -149,10 +149,15 @@ h2::after { content: ''; display: block; height: 12px; margin-top: 4px; backgrou
   padding: 22px; box-shadow: 8px 8px 0 var(--ink); position: relative;
   transition: transform 0.2s;
 }
-.filter:nth-child(1) { rotate: -3deg; background: #ffe3ec; }
-.filter:nth-child(2) { rotate: 2deg;  background: #fff1c9; }
-.filter:nth-child(3) { rotate: -1.5deg; background: #dcf8ea; }
-.filter:nth-child(4) { rotate: 3deg;  background: #e7defd; }
+/* Five tints and five tilts, cycling at different rates so neighbors never match. */
+.filter:nth-child(5n+1) { background: #ffe3ec; }
+.filter:nth-child(5n+2) { background: #fff1c9; }
+.filter:nth-child(5n+3) { background: #dcf8ea; }
+.filter:nth-child(5n+4) { background: #e7defd; }
+.filter:nth-child(5n+5) { background: #dcefff; }
+.filter:nth-child(3n+1) { rotate: -2.5deg; }
+.filter:nth-child(3n+2) { rotate: 2deg; }
+.filter:nth-child(3n+3) { rotate: -1deg; }
 .filter:hover { transform: scale(1.06) rotate(-2deg); }
 .filter:hover .emoji { animation: boing 0.6s ease-in-out infinite; }
 .filter .emoji { font-size: 64px; line-height: 1; display: inline-block; margin-bottom: 8px; }

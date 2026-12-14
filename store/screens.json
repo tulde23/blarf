@@ -1,0 +1,42 @@
+[
+  {
+    "file": "1-blarf",
+    "headline": "Open wide.<br>Blarf a rainbow!",
+    "sub": "Open your mouth and watch it pour.",
+    "bg": "#9b5de5",
+    "ink": "#ffffff",
+    "capture": "Blarf filter, mouth wide open, rainbow pouring out"
+  },
+  {
+    "file": "2-pup",
+    "headline": "Puppy face,<br>tongue and all.",
+    "sub": "Open your mouth for the tongue.",
+    "bg": "#ffd23f",
+    "ink": "#2a1846",
+    "capture": "Pup filter, mouth open so the tongue shows"
+  },
+  {
+    "file": "3-alien",
+    "headline": "Wiggly alien<br>antennae!",
+    "sub": "Raise your eyebrows. Boing.",
+    "bg": "#3ccf91",
+    "ink": "#2a1846",
+    "capture": "Alien filter, eyebrows raised"
+  },
+  {
+    "file": "4-hearts",
+    "headline": "Heart shades.<br>So fabulous.",
+    "sub": "Tap the shutter. Saved to Photos.",
+    "bg": "#ff7eb6",
+    "ink": "#2a1846",
+    "capture": "Hearts filter, smiling"
+  },
+  {
+    "file": "5-free",
+    "headline": "Free. No ads.<br>No tracking.",
+    "sub": "Nothing leaves your phone. Ever.",
+    "bg": "#4d9fff",
+    "ink": "#ffffff",
+    "capture": "Any filter, with the filter row showing at the bottom"
+  }
+]

@@ -3,11 +3,34 @@
 import Page from '../layouts/Page.astro';
 import { site } from '../site';
 
+// The same filters, in the same order, as the app's picker (Blarf/Filters/FilterCatalog.swift).
+// "how" is what makes each one react.
 const filters = [
   { emoji: '🐶', name: 'Pup', text: 'Floppy ears and a shiny nose.', how: 'Open your mouth: tongue!' },
-  { emoji: '😍', name: 'Hearts', text: 'Heart-shaped pink sunglasses.', how: 'Always fabulous' },
-  { emoji: '👽', name: 'Alien', text: 'Green skin and wobbly antennae.', how: 'Raise your eyebrows' },
   { emoji: '🌈', name: 'Blarf', text: 'The one the app is named after.', how: 'Open wide. Rainbow.' },
+  { emoji: '👀', name: 'Googly', text: 'Giant googly eyes that slosh around.', how: 'Shake your head' },
+  { emoji: '🐰', name: 'Bunny', text: 'Tall ears, whiskers and buck teeth. One ear flops.', how: 'Raise your eyebrows' },
+  { emoji: '🐱', name: 'Kitty', text: 'Pointy ears, pink nose, twitchy whiskers.', how: 'Frown: ears go flat' },
+  { emoji: '🐷', name: 'Piggy', text: 'A big pink snout and floppy ears.', how: 'Puff your cheeks' },
+  { emoji: '🐸', name: 'Froggy', text: 'Green skin, bug eyes, and a fly buzzing round.', how: 'Open wide: tongue!' },
+  { emoji: '👽', name: 'Alien', text: 'Green skin and wobbly antennae.', how: 'Raise your eyebrows' },
+  { emoji: '😍', name: 'Hearts', text: 'Heart-shaped pink sunglasses.', how: 'Always fabulous' },
+  { emoji: '🤡', name: 'Clown', text: 'A rainbow wig and a red nose.', how: 'Open your mouth: honk!' },
+  { emoji: '🎩', name: 'Fancy', text: 'Top hat, curly mustache and a monocle.', how: 'Look surprised' },
+  { emoji: '🏴‍☠️', name: 'Pirate', text: 'Polka-dot bandana, gold earring, eye patch.', how: 'Raise your eyebrows' },
+  { emoji: '👑', name: 'Royal', text: 'A golden crown with gems.', how: 'Smile: sparkles' },
+  { emoji: '🦄', name: 'Unicorn', text: 'A pearly horn and rosy cheeks.', how: 'Smile: sparkles' },
+  { emoji: '😈', name: 'Devil', text: 'Little red horns and a red glow.', how: 'Frown: fire!' },
+  { emoji: '😇', name: 'Angel', text: 'A floating halo and flapping wings.', how: 'Smile: sparkles' },
+  { emoji: '🐲', name: 'Dragon', text: 'Horns and spikes down your head.', how: 'Open wide: fire!' },
+  { emoji: '🐠', name: 'Fishy', text: 'Big fish lips and fins.', how: 'Puff or pucker: bubbles' },
+  { emoji: '💕', name: 'Love', text: 'Heart cheeks that beat.', how: 'Smile: hearts' },
+  { emoji: '🤖', name: 'Robot', text: 'Shiny metal skin, bolts and an antenna.', how: 'Blink: it lights up' },
+  { emoji: '🥳', name: 'Party', text: 'A striped party hat.', how: 'Open wide: confetti!' },
+  { emoji: '😴', name: 'Sleepy', text: 'A droopy nightcap.', how: 'Close your eyes: Zzz' },
+  { emoji: '⛄️', name: 'Snowy', text: 'Carrot nose, top hat, falling snow.', how: 'Brrr' },
+  { emoji: '🦌', name: 'Reindeer', text: 'Antlers and a glowing red nose.', how: 'Open your mouth: glow' },
+  { emoji: '🎅', name: 'Holiday', text: 'A floppy hat and a fluffy beard, in the snow.', how: 'Talk: the beard moves' },
 ];
 
 const promises = [
@@ -19,7 +42,7 @@ const promises = [
 ---
 <Page
   title="Blarf: silly face filters, no ads"
-  description="Blarf is a free iPhone app of silly face filters: dog ears, heart shades, alien antennae and a rainbow you can blarf. No ads, no accounts, no tracking. Nothing leaves your phone."
+  description="Blarf is a free iPhone app with 25 silly face filters: puppy ears, googly eyes, dragon fire, unicorn sparkles and a rainbow you can blarf. No ads, no accounts, no tracking. Nothing leaves your phone."
 >
   <div class="hero">
     <h1 class="wordmark" aria-label="Blarf">
@@ -54,7 +77,7 @@ const promises = [
 
     <p class="tagline">Silly face filters. Free, for real.</p>
     <p class="lede">
-      Dog ears, heart shades, alien antennae, and a rainbow that pours out when you open your mouth.
+      25 silly faces: puppy ears, googly eyes, dragon fire, unicorn sparkles, and a rainbow that pours out when you open your mouth.
       No ads, no accounts, no tracking, and nothing ever leaves your phone.
     </p>
     <div class="badges">
@@ -69,8 +92,8 @@ const promises = [
   </div>
 
   <section aria-labelledby="filters">
-    <h2 id="filters">Pick a face</h2>
-    <p class="section-lede">Filters follow your face in 3D, and some of them react when you make a face back.</p>
+    <h2 id="filters">Pick a face. Any face.</h2>
+    <p class="section-lede">{filters.length} filters that follow your face in 3D, and most of them react when you make a face back.</p>
     <div class="filters">
       {filters.map((f) => (
         <article class="filter">

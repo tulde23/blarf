@@ -1,0 +1,20 @@
+<!-- The Blarf blob, in its own 340×300 box. render.py inlines it into the icon and the screenshots.
+     The same drawing is on the website (site/src/pages/index.astro), animated there. -->
+<path d="M58 150 C 36 82, 104 30, 168 48 C 232 66, 236 150, 204 200 C 172 246, 80 240, 58 150 Z"
+      fill="#ff7eb6" stroke="#2a1846" stroke-width="7" />
+<ellipse cx="88" cy="160" rx="14" ry="8" fill="#ff4d6d" opacity="0.55" />
+<circle cx="112" cy="102" r="26" fill="#fff" stroke="#2a1846" stroke-width="6" />
+<circle cx="118" cy="108" r="11" fill="#2a1846" />
+<circle cx="166" cy="96" r="22" fill="#fff" stroke="#2a1846" stroke-width="6" />
+<circle cx="171" cy="101" r="9" fill="#2a1846" />
+<g fill="none" stroke-width="11" stroke-linecap="round">
+  <path d="M196 138 C 252 128, 296 170, 312 262" stroke="#ff4d6d" />
+  <path d="M196 147 C 248 140, 286 178, 302 266" stroke="#ff8c42" />
+  <path d="M196 156 C 244 152, 276 186, 292 270" stroke="#ffd23f" />
+  <path d="M196 165 C 240 164, 266 194, 282 274" stroke="#3ccf91" />
+  <path d="M196 174 C 236 176, 256 202, 272 278" stroke="#4d9fff" />
+  <path d="M196 183 C 232 188, 246 210, 262 282" stroke="#9b5de5" />
+</g>
+<circle cx="318" cy="276" r="7" fill="#ff4d6d" />
+<circle cx="250" cy="290" r="6" fill="#3ccf91" />
+<ellipse cx="196" cy="160" rx="16" ry="26" fill="#2a1846" />
