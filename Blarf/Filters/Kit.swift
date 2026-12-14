@@ -88,6 +88,33 @@ enum Emoji {
         }
     }
 
+    /// A chunky outlined word ("BOO!", "POW!"), drawn in the middle of a square, so it works as a
+    /// particle image as well as a sticker.
+    static func word(_ text: String, fill: UIColor, outline: UIColor, size: CGFloat = 320) -> UIImage {
+        var font = UIFont.systemFont(ofSize: size * 0.3, weight: .black)
+        if let rounded = font.fontDescriptor.withDesign(.rounded) { font = UIFont(descriptor: rounded, size: font.pointSize) }
+        let string = NSAttributedString(string: text, attributes: [
+            .font: font, .foregroundColor: fill, .strokeColor: outline, .strokeWidth: -7,
+        ])
+        return UIGraphicsImageRenderer(size: CGSize(width: size, height: size)).image { _ in
+            let box = string.size()
+            string.draw(at: CGPoint(x: (size - box.width) / 2, y: (size - box.height) / 2))
+        }
+    }
+
+    /// Any square picture as a flat sticker `width` meters across, facing out of the face.
+    static func sticker(image: UIImage, width: CGFloat, at position: SCNVector3) -> SCNNode {
+        let plane = SCNPlane(width: width, height: width)
+        let m = SCNMaterial()
+        m.diffuse.contents = image
+        m.lightingModel = .constant
+        m.isDoubleSided = true
+        plane.firstMaterial = m
+        let node = SCNNode(geometry: plane)
+        node.position = position
+        return node
+    }
+
     /// A flat emoji `width` meters across, facing out of the face.
     static func sticker(_ text: String, width: CGFloat, at position: SCNVector3) -> SCNNode {
         let plane = SCNPlane(width: width, height: width)

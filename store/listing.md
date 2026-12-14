@@ -9,7 +9,7 @@ Blarf
 Silly face filters, no ads
 
 ## Promotional text (170): 166
-No ads. No tracking. No accounts. Blarf never even goes online, so your face stays on your phone. 25 silly face filters, free for real. Open wide and blarf a rainbow!
+No ads. No tracking. No accounts. Blarf never even goes online, so your face stays on your phone. 33 silly face filters, free for real. Open wide and blarf a rainbow!
 
 ## Keywords (100): 98
 Comma-separated, no spaces after commas. Apple already searches the name and subtitle, so these don't repeat them.
@@ -18,7 +18,7 @@ Comma-separated, no spaces after commas. Apple already searches the name and sub
 face filters,funny,silly,selfie,camera effects,mask,dog ears,alien,rainbow,kids,no ads,photo booth
 ```
 
-## Description (4000): 2289
+## Description (4000): 2806
 
 Silly face filters with nothing sneaky attached. No ads. No tracking. No accounts. Nothing ever leaves your phone.
 
@@ -29,23 +29,31 @@ YOUR FACE STAYS ON YOUR PHONE
 • The camera is used only on your iPhone, to draw the filters on your face. Nothing is uploaded, stored on a server or "used to improve our services."
 • No accounts, no sign-in, no email address, no phone number.
 • No tracking, no analytics and no third-party code of any kind.
-• Your photos go only where you put them: tap the shutter and the photo is saved to your Photos. Blarf can add photos there but can't look through your library.
+• Your photos go only where you put them. Snap one, then Save it to Photos or Share it with the iPhone's own share sheet. Blarf can add photos to your library but can't look through it, and keeps no copy of its own.
 • That is why the App Store privacy label says "Data Not Collected." It's true.
 
 FREE. REALLY.
 No price. No in-app purchases. No "premium" filters. No subscription hiding behind a free trial. No ads, ever. Every filter is yours from the first tap.
 
 OPEN YOUR MOUTH. BLARF A RAINBOW.
-Swipe through 25 filters that follow your face in 3D, and most of them react when you make a face back:
+Swipe through 33 filters that follow your face in 3D, and most of them react when you make a face back:
 • Blarf: open wide and a rainbow pours out
 • Pup: floppy ears and a nose, and a tongue when you open your mouth
 • Googly: giant googly eyes that slosh around when you shake your head
+• Bubblegum: pucker up to blow a bubble that grows and grows… then POPS
+• Cool: raise your eyebrows and pixel shades drop onto your face
 • Dragon: open your mouth and breathe fire
+• Steamy: frown and your face goes red, with steam out of your ears
+• Boo: open wide and a BOO! comes out
+• Hero: open your mouth for POW! and ZAP!
+• Wizard: open your mouth to cast a sparkly spell
+• Astronaut: open wide and launch rockets from your space helmet
 • Froggy: bug eyes, a buzzing fly, and a tongue that shoots out
 • Unicorn, Royal and Angel: smile for sparkles
 • Devil: frown and your horns catch fire
 • Fishy: puff your cheeks to blow bubbles
 • Love: smile and hearts float up
+• Flower: smile and butterflies flutter out of your sunflower
 • Sleepy: close your eyes for Zzz's
 • Party: open wide for confetti
 • Robot: blink and your antenna lights up
@@ -80,7 +88,8 @@ Data collection: **No, we do not collect data from this app.**
 Blarf is a free personal project: original face filters built with ARKit face tracking. It needs a
 device with a TrueDepth camera (Face ID). There is no login, and the app makes no network
 connections at all: no ads, analytics or third-party SDKs. The camera is used only on the device to
-draw the filters; photos are saved with add-only Photos permission when the user taps the shutter.
+draw the filters. After the shutter, a preview offers Save (add-only Photos permission) and Share
+(the system share sheet); nothing is saved or sent unless the user taps one.
 
 To try it: open the app, allow the camera, and open your mouth with the "Blarf" or "Pup" filter
 selected.

@@ -6,7 +6,13 @@ struct ContentView: View {
 
     @State private var selected = FilterCatalog.startingId
     @State private var flash = false
-    @State private var toast: String?
+    /// The photo just taken, shown in PhotoPreview until it's closed.
+    @State private var photo: TakenPhoto?
+
+    private struct TakenPhoto: Identifiable {
+        let id = UUID()
+        let image: UIImage
+    }
 
     var body: some View {
         ZStack {
@@ -24,14 +30,6 @@ struct ContentView: View {
                 .allowsHitTesting(false)
 
             VStack(spacing: 16) {
-                if let toast {
-                    Text(toast)
-                        .font(.headline)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                        .background(.ultraThinMaterial, in: Capsule())
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                }
                 Spacer()
                 if let problem = camera.problem {
                     Text(problem)
@@ -48,6 +46,9 @@ struct ContentView: View {
         }
         .background(Color.black)
         .preferredColorScheme(.dark)
+        .fullScreenCover(item: $photo) { taken in
+            PhotoPreview(image: taken.image) { photo = nil }
+        }
         .onAppear {
             camera.use(FilterCatalog.filter(id: selected))
             camera.start()
@@ -75,22 +76,9 @@ struct ContentView: View {
         }
 
         Task {
-            do {
-                try await PhotoSaver.save(image)
-                show("Saved to Photos")
-            } catch PhotoSaver.Failure.notAllowed {
-                show("Allow Photos in Settings to save")
-            } catch {
-                show("Couldn't save that one")
-            }
-        }
-    }
-
-    private func show(_ message: String) {
-        withAnimation { toast = message }
-        Task {
-            try? await Task.sleep(for: .seconds(1.8))
-            withAnimation { if toast == message { toast = nil } }
+            // Let the flash land before the preview slides up.
+            try? await Task.sleep(for: .milliseconds(180))
+            photo = TakenPhoto(image: image)
         }
     }
 }

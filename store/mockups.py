@@ -1,7 +1,7 @@
 """Drawn stand-ins for real phone captures, for the App Store screenshots until real ones exist.
 
 Each one is Blarf's camera screen as the app lays it out (ContentView: the filter's name tag, the
-carousel with the filter in the middle, the shutter; the "Saved to Photos" toast on one), over a
+carousel with the filter in the middle, the shutter), over a
 cartoon kid wearing that screen's filter in a softly blurred room. Drawn on the app's 390×844 point
 screen and rendered at 1320×2868, a 6.9" iPhone's pixels.
 
@@ -28,7 +28,7 @@ KIDS = {
     "1-blarf":  dict(filter="blarf", skin="#f5c6a5", hair="#4a2c1d", style="long", shirt="#ff8c42", wall="#f2d7c4", mouth="wide"),
     "2-pup":    dict(filter="dog", skin="#a86b47", hair="#1d1410", style="puffs", shirt="#3ccf91", wall="#cfe3f5", mouth="tongue"),
     "3-alien":  dict(filter="alien", skin="#8fe07a", hair="#2a1a10", style="short", shirt="#4d9fff", wall="#e6dcf7", mouth="o", brows="up"),
-    "4-hearts": dict(filter="hearts", skin="#f3d2b8", hair="#e0b04a", style="long", shirt="#9b5de5", wall="#fbe0ea", mouth="smile", toast="Saved to Photos"),
+    "4-hearts": dict(filter="hearts", skin="#f3d2b8", hair="#e0b04a", style="long", shirt="#9b5de5", wall="#fbe0ea", mouth="smile"),
     "5-free":   dict(filter="googly", skin="#e0a77f", hair="#b3471d", style="short", shirt="#ffd23f", wall="#d9f0e2", mouth="smile"),
 }
 
