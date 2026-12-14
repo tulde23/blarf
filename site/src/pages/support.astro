@@ -1,0 +1,68 @@
+---
+// The support page App Store Connect links to: common problems, then how to reach us.
+import Page from '../layouts/Page.astro';
+import { site } from '../site';
+---
+<Page
+  title="Support · Blarf"
+  description="Help with Blarf: which iPhones work, camera and Photos permissions, and how to get in touch."
+>
+  <article class="doc">
+    <h1>Support</h1>
+    <p class="updated">Stuck? Here are the usual fixes. If none of them help, write to us.</p>
+
+    <details open>
+      <summary>Which iPhones does Blarf work on?</summary>
+      <p>
+        Any iPhone with Face ID (iPhone X or newer) running iOS 17 or later. Blarf uses the front
+        camera that Face ID uses to follow your face in 3D, so iPhones with a Home button can't run the
+        filters.
+      </p>
+    </details>
+
+    <details>
+      <summary>Blarf says it needs the camera</summary>
+      <p>Camera access was turned off. To turn it back on:</p>
+      <ol>
+        <li>Open the <strong>Settings</strong> app.</li>
+        <li>Scroll down and tap <strong>Blarf</strong>.</li>
+        <li>Turn on <strong>Camera</strong>, then go back to Blarf.</li>
+      </ol>
+    </details>
+
+    <details>
+      <summary>My photos aren't saving</summary>
+      <p>Blarf needs permission to add photos to your library:</p>
+      <ol>
+        <li>Open <strong>Settings</strong> › <strong>Blarf</strong> › <strong>Photos</strong>.</li>
+        <li>Choose <strong>Add Photos Only</strong> (or Full Access).</li>
+      </ol>
+    </details>
+
+    <details>
+      <summary>The filter doesn't line up with my face</summary>
+      <ul>
+        <li>Find better light. Face tracking struggles in the dark or with a bright window behind you.</li>
+        <li>Hold the phone about an arm's length away, facing you.</li>
+        <li>Make sure nothing covers the top of the screen, where the camera is.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>Does Blarf cost anything, now or later?</summary>
+      <p>No. No price, no in-app purchases, no subscription, no ads. It stays that way.</p>
+    </details>
+
+    <details>
+      <summary>Can I ask for a new filter?</summary>
+      <p>Yes, please. Tell us what you'd like to see and we'll see what we can do.</p>
+    </details>
+
+    <h2>Contact</h2>
+    <p>
+      Email <a href={`mailto:${site.email}`}>{site.email}</a>. Tell us which iPhone you have and what
+      happened, and we'll get back to you.
+    </p>
+    <p>Blarf collects no data, so we can't see anything about your device unless you tell us.</p>
+  </article>
+</Page>

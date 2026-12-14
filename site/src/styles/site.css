@@ -1,0 +1,258 @@
+/*
+ * Blarf: as silly as a website can be without a single line of JavaScript.
+ * Bouncy rainbow letters, a googly-eyed blob that blarfs a rainbow, wobbly sticker cards,
+ * confetti, squiggles. All CSS, so the Content Security Policy stays strict.
+ * Everything that moves stops for people who ask for less motion (bottom of the file).
+ */
+:root {
+  --paper: #fff4e0;
+  --card: #ffffff;
+  --ink: #2a1846;
+  --muted: #5e4d78;
+  --red: #ff4d6d;
+  --orange: #ff8c42;
+  --yellow: #ffd23f;
+  --green: #3ccf91;
+  --blue: #4d9fff;
+  --purple: #9b5de5;
+  --pink: #ff7eb6;
+  --rainbow: linear-gradient(90deg, var(--red), var(--orange), var(--yellow), var(--green), var(--blue), var(--purple));
+  --font: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Comic Neue', 'Segoe UI', system-ui, sans-serif;
+  --squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12' viewBox='0 0 40 12'%3E%3Cpath d='M0 6 Q5 0 10 6 T20 6 T30 6 T40 6' fill='none' stroke='%23ff4d6d' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 18px/1.6 var(--font);
+  background-color: var(--paper);
+  /* Sprinkles. */
+  background-image:
+    radial-gradient(circle at 20% 30%, var(--pink) 0 5px, transparent 6px),
+    radial-gradient(circle at 70% 80%, var(--blue) 0 4px, transparent 5px),
+    radial-gradient(circle at 85% 20%, var(--yellow) 0 6px, transparent 7px),
+    radial-gradient(circle at 40% 65%, var(--green) 0 4px, transparent 5px),
+    radial-gradient(circle at 10% 90%, var(--purple) 0 3px, transparent 4px);
+  background-size: 260px 240px, 310px 290px, 230px 270px, 350px 330px, 280px 300px;
+  overflow-x: hidden;
+}
+
+a { color: inherit; text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-color: var(--pink); }
+a:hover { color: var(--purple); }
+:focus-visible { outline: 4px dashed var(--blue); outline-offset: 4px; border-radius: 8px; }
+
+main, .top, .bottom { width: min(1060px, 100% - 36px); margin-inline: auto; }
+
+/* ───── Header ───── */
+.top { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; gap: 14px; flex-wrap: wrap; }
+.brand {
+  display: flex; align-items: center; gap: 8px; text-decoration: none;
+  font-weight: 900; font-size: 26px; letter-spacing: -0.02em;
+}
+.brand img { animation: spin-wobble 6s ease-in-out infinite; }
+.brand:hover img { animation-duration: 0.6s; }
+.top nav { display: flex; gap: 8px; flex-wrap: wrap; }
+.top nav a {
+  text-decoration: none; font-weight: 800; padding: 6px 16px; border-radius: 999px;
+  border: 3px solid var(--ink); background: var(--card); box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.15s;
+}
+.top nav a:nth-child(1) { transform: rotate(-3deg); }
+.top nav a:nth-child(2) { transform: rotate(2deg); }
+.top nav a:nth-child(3) { transform: rotate(-1deg); }
+.top nav a:hover { transform: rotate(0) scale(1.12); color: var(--ink); }
+.top nav a[aria-current='page'] { background: var(--yellow); }
+
+/* ───── Hero ───── */
+.hero { text-align: center; padding: 20px 0 30px; position: relative; }
+
+.wordmark {
+  margin: 0; font-weight: 900; line-height: 0.9; letter-spacing: -0.02em;
+  font-size: clamp(84px, 19vw, 190px);
+  display: flex; justify-content: center;
+}
+.wordmark span {
+  display: inline-block;
+  -webkit-text-stroke: 4px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 6px 6px 0 var(--ink);
+  animation: bounce 1.6s ease-in-out infinite;
+}
+.wordmark span:nth-child(1) { color: var(--red);    animation-delay: 0s;    rotate: -8deg; }
+.wordmark span:nth-child(2) { color: var(--orange); animation-delay: 0.12s; rotate: 5deg; }
+.wordmark span:nth-child(3) { color: var(--yellow); animation-delay: 0.24s; rotate: -4deg; }
+.wordmark span:nth-child(4) { color: var(--green);  animation-delay: 0.36s; rotate: 7deg; }
+.wordmark span:nth-child(5) { color: var(--blue);   animation-delay: 0.48s; rotate: -6deg; }
+.wordmark span:nth-child(6) { color: var(--purple); animation-delay: 0.6s;  rotate: 4deg; }
+.wordmark:hover span { animation-duration: 0.4s; }
+
+.tagline {
+  font-size: clamp(24px, 4vw, 36px); font-weight: 900; margin: 18px 0 4px;
+  display: inline-block; rotate: -2deg;
+  padding-bottom: 10px; background: var(--squiggle) repeat-x bottom / 40px 12px;
+}
+.lede { color: var(--muted); max-width: 32em; margin: 14px auto 26px; font-size: 20px; font-weight: 600; }
+
+/* The mascot: a blob with googly eyes, blarfing a rainbow. */
+.mascot { width: min(340px, 80vw); height: auto; margin: 6px auto 0; display: block; overflow: visible; }
+.mascot .body { animation: squish 2.2s ease-in-out infinite; transform-origin: 50% 90%; transform-box: fill-box; }
+.mascot .pupil { animation: googly 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.mascot .pupil.right { animation-delay: -0.7s; }
+.mascot .barf { stroke-dasharray: 260; animation: blarf 2.2s ease-in-out infinite; }
+.mascot .barf:nth-of-type(2) { animation-delay: 0.06s; }
+.mascot .barf:nth-of-type(3) { animation-delay: 0.12s; }
+.mascot .barf:nth-of-type(4) { animation-delay: 0.18s; }
+.mascot .barf:nth-of-type(5) { animation-delay: 0.24s; }
+.mascot .barf:nth-of-type(6) { animation-delay: 0.3s; }
+.mascot .drop { animation: drip 1.4s ease-in infinite; }
+.mascot .drop:nth-of-type(2) { animation-delay: 0.5s; }
+.mascot .drop:nth-of-type(3) { animation-delay: 0.9s; }
+
+.badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 8px 0 30px; }
+.badge {
+  font-weight: 900; font-size: 16px; padding: 8px 18px; border-radius: 999px;
+  border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+  transition: transform 0.2s;
+}
+.badge:nth-child(1) { background: var(--green);  rotate: -4deg; }
+.badge:nth-child(2) { background: var(--pink);   rotate: 3deg; }
+.badge:nth-child(3) { background: var(--yellow); rotate: -2deg; }
+.badge:nth-child(4) { background: var(--blue);   rotate: 5deg; }
+.badge:hover { animation: jiggle 0.4s ease-in-out infinite; }
+
+.cta {
+  display: inline-block; text-decoration: none; font-weight: 900; font-size: 22px;
+  padding: 16px 30px; border-radius: 26px 999px 30px 999px;
+  border: 4px solid var(--ink); background: var(--yellow); box-shadow: 7px 7px 0 var(--ink);
+  rotate: -2deg; transition: transform 0.15s, box-shadow 0.15s;
+}
+.cta:hover { color: var(--ink); transform: translate(-2px, -3px) scale(1.04); box-shadow: 10px 10px 0 var(--ink); }
+.cta.soon { background: var(--card); animation: float 3s ease-in-out infinite; }
+
+/* ───── Sections ───── */
+section { padding: 46px 0; }
+h2 {
+  font-size: clamp(32px, 5vw, 48px); line-height: 1.1; margin: 0 0 8px; font-weight: 900;
+  display: inline-block; rotate: -1.5deg;
+}
+h2::after { content: ''; display: block; height: 12px; margin-top: 4px; background: var(--squiggle) repeat-x / 40px 12px; }
+.section-lede { color: var(--muted); margin: 6px 0 30px; font-size: 20px; font-weight: 600; }
+
+/* Filter stickers */
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 26px; }
+.filter {
+  background: var(--card); border: 4px solid var(--ink); border-radius: 30px 18px 34px 20px;
+  padding: 22px; box-shadow: 8px 8px 0 var(--ink); position: relative;
+  transition: transform 0.2s;
+}
+.filter:nth-child(1) { rotate: -3deg; background: #ffe3ec; }
+.filter:nth-child(2) { rotate: 2deg;  background: #fff1c9; }
+.filter:nth-child(3) { rotate: -1.5deg; background: #dcf8ea; }
+.filter:nth-child(4) { rotate: 3deg;  background: #e7defd; }
+.filter:hover { transform: scale(1.06) rotate(-2deg); }
+.filter:hover .emoji { animation: boing 0.6s ease-in-out infinite; }
+.filter .emoji { font-size: 64px; line-height: 1; display: inline-block; margin-bottom: 8px; }
+.filter h3 { margin: 0 0 4px; font-size: 26px; font-weight: 900; }
+.filter p { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.45; font-weight: 600; }
+.filter .how {
+  display: inline-block; margin-top: 12px; font-size: 14px; font-weight: 900;
+  padding: 3px 12px; border-radius: 999px; background: var(--ink); color: var(--paper); rotate: -3deg;
+}
+/* A strip of tape on each sticker. */
+.filter::before {
+  content: ''; position: absolute; top: -14px; left: 50%; width: 70px; height: 24px; translate: -50% 0;
+  background: rgba(255, 255, 255, 0.7); border: 2px dashed rgba(42, 24, 70, 0.25); rotate: -4deg;
+}
+
+/* Promises */
+.promises { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 22px; }
+.promise.green  { --c: var(--green); }
+.promise.blue   { --c: var(--blue); }
+.promise.purple { --c: var(--purple); }
+.promise.orange { --c: var(--orange); }
+.promise {
+  background: var(--card); border: 4px solid var(--ink); border-radius: 22px;
+  padding: 20px 22px; box-shadow: 6px 6px 0 var(--c, var(--green));
+  transition: transform 0.2s;
+}
+.promise:nth-child(odd) { rotate: 1.5deg; }
+.promise:nth-child(even) { rotate: -1.5deg; }
+.promise:hover { transform: translateY(-6px); }
+.promise h3 { margin: 0 0 6px; font-size: 22px; font-weight: 900; }
+.promise h3::before { content: '★ '; color: var(--c, var(--green)); }
+.promise p { margin: 0; color: var(--muted); font-size: 17px; font-weight: 600; }
+
+.story {
+  background: var(--ink); color: var(--paper); border-radius: 40px 20px 44px 24px;
+  padding: 36px clamp(22px, 5vw, 52px); rotate: -1deg; position: relative;
+  box-shadow: 10px 10px 0 var(--pink);
+}
+.story h2 { color: var(--yellow); }
+.story p { margin: 0 0 12px; max-width: 42em; color: #efe6ff; font-size: 19px; }
+.story p:last-child { margin-bottom: 0; }
+.story .sticker {
+  position: absolute; top: -26px; right: 22px; font-size: 52px; rotate: 14deg;
+  animation: float 2.6s ease-in-out infinite;
+}
+
+/* ───── Text pages: privacy, support ───── */
+.doc { max-width: 740px; margin-inline: auto; padding: 18px 0 40px; }
+.doc h1 {
+  font-size: clamp(42px, 8vw, 68px); line-height: 1; margin: 10px 0 8px; font-weight: 900;
+  display: inline-block; rotate: -2deg;
+  background: var(--rainbow); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.doc .updated { color: var(--muted); margin: 0 0 26px; font-weight: 700; }
+.doc h2 { font-size: 28px; margin: 40px 0 10px; }
+.doc p, .doc li { font-size: 18px; }
+.doc ul { padding-left: 0; list-style: none; }
+.doc ul li { padding-left: 34px; position: relative; margin: 8px 0; }
+.doc ul li::before { content: '🚫'; position: absolute; left: 0; }
+.summary {
+  background: var(--yellow); border: 4px solid var(--ink); border-radius: 28px 16px 30px 18px;
+  box-shadow: 8px 8px 0 var(--ink); padding: 22px 26px; margin-bottom: 8px; rotate: -1deg;
+}
+.summary p { margin: 0; font-size: 22px; font-weight: 900; }
+
+details {
+  background: var(--card); border: 4px solid var(--ink); border-radius: 22px; padding: 14px 20px; margin: 16px 0;
+  box-shadow: 5px 5px 0 var(--ink); transition: transform 0.2s;
+}
+details:nth-of-type(odd) { rotate: -0.6deg; }
+details:nth-of-type(even) { rotate: 0.6deg; }
+details[open] { box-shadow: 5px 5px 0 var(--green); }
+summary { font-weight: 900; cursor: pointer; font-size: 20px; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: '👉 '; display: inline-block; transition: rotate 0.2s; }
+details[open] summary::before { rotate: 90deg; }
+details p, details ol, details ul { margin: 10px 0 2px; color: var(--muted); font-weight: 600; }
+details ul li::before { content: '✨'; }
+
+/* ───── Footer ───── */
+.bottom {
+  margin-top: 40px; padding: 30px 0 46px; color: var(--muted); font-size: 16px; text-align: center; font-weight: 700;
+  background: var(--squiggle) repeat-x top / 40px 12px;
+}
+.bottom p { margin: 6px 0; }
+.bottom .wave { font-size: 32px; display: inline-block; animation: wave 1.8s ease-in-out infinite; transform-origin: 70% 80%; }
+
+/* ───── Motion ───── */
+@keyframes bounce { 0%, 100% { translate: 0 0; } 40% { translate: 0 -18px; } 60% { translate: 0 2px; } }
+@keyframes jiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@keyframes boing { 0%, 100% { transform: scale(1) rotate(0); } 30% { transform: scale(1.3, 0.8) rotate(-10deg); } 60% { transform: scale(0.9, 1.2) rotate(8deg); } }
+@keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@keyframes spin-wobble { 0%, 80%, 100% { rotate: 0deg; } 88% { rotate: -20deg; } 94% { rotate: 380deg; } }
+@keyframes wave { 0%, 100% { rotate: 0deg; } 20% { rotate: 18deg; } 40% { rotate: -10deg; } 60% { rotate: 14deg; } }
+@keyframes squish { 0%, 100% { transform: scale(1, 1); } 45% { transform: scale(1.06, 0.92); } 60% { transform: scale(0.96, 1.05); } }
+@keyframes googly { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(5px, 3px); } 40% { transform: translate(-4px, 5px); } 60% { transform: translate(3px, -4px); } 80% { transform: translate(-5px, -2px); } }
+@keyframes blarf { 0% { stroke-dashoffset: 260; } 45%, 70% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -260; } }
+@keyframes drip { 0% { opacity: 0; translate: 0 0; } 20% { opacity: 1; } 100% { opacity: 0; translate: 0 40px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .mascot .barf { stroke-dashoffset: 0; }
+}

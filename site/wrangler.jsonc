@@ -1,0 +1,21 @@
+{
+  // Cloudflare Workers "static assets" config for blarf.admonis.app, set up like keylo.dev.
+  //
+  // The Cloudflare project's build "Root directory" is `site`; its build command runs
+  // `npm ci && npm run build`, which writes the static site to `dist/`, and `wrangler deploy`
+  // serves that folder. There is no Worker script: every path is a static file, and nothing
+  // counts or logs visitors beyond Cloudflare's own request logs.
+  //
+  // public/_headers sets the security headers; public/.assetsignore keeps listed files unserved.
+  "name": "blarf",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  // Keep the *.workers.dev preview URL; the custom domain blarf.admonis.app is attached in the
+  // Cloudflare dashboard (Workers > blarf > Domains & Routes), which also makes its DNS record.
+  "workers_dev": true,
+  // Required by `wrangler preview`, which branch/PR preview builds run.
+  "previews": {}
+}

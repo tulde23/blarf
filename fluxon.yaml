@@ -9,8 +9,8 @@ apps:
     ios:
       scheme: Blarf
       id: com.blarf.app
-      # team: ABCDE12345   # the Apple team that signs it
-      # appStore: keylo:<name>   # the App Store Connect API key (key, keyId, issuer), for uploads
+      team: 8R4JRSZ8KB
+      appStore: keylo:AppStore
 
 versions:
   # marketing: app.json#expo.version   # where the app's version (1.2.3) is written

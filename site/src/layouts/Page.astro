@@ -1,0 +1,54 @@
+---
+import '../styles/site.css';
+import { site } from '../site';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const nav = [
+  { href: '/', label: 'Home' },
+  { href: '/privacy', label: 'Privacy' },
+  { href: '/support', label: 'Support' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, site.url)} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#fff7ec" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="/" aria-label="Blarf home">
+        <img src="/favicon.svg" alt="" width="32" height="32" />
+        <span>Blarf</span>
+      </a>
+      <nav>
+        {nav.map((item) => (
+          <a href={item.href} aria-current={path === item.href ? 'page' : undefined}>{item.label}</a>
+        ))}
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="bottom">
+      <p><span class="wave" aria-hidden="true">👋</span></p>
+      <p>Blarf is free. No ads, no accounts, no tracking. Nothing you see in the camera leaves your phone.</p>
+      <p>
+        <a href="/privacy">Privacy policy</a> · <a href="/support">Support</a> ·
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+      </p>
+    </footer>
+  </body>
+</html>

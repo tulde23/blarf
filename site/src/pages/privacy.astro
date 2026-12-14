@@ -1,0 +1,65 @@
+---
+// The privacy policy App Store Connect links to. Keep it true to the app: if the app ever gains a
+// network call, an SDK or analytics, this page (and the app's privacy manifest and App Store
+// privacy answers) must change first.
+import Page from '../layouts/Page.astro';
+import { site } from '../site';
+---
+<Page
+  title="Privacy policy · Blarf"
+  description="Blarf collects no data. The camera is used only on your phone, and nothing is sent anywhere."
+>
+  <article class="doc">
+    <h1>Privacy policy</h1>
+    <p class="updated">Last updated {site.policyDate}</p>
+
+    <div class="summary">
+      <p>Blarf collects no data. None. Nothing you do in Blarf is sent anywhere.</p>
+    </div>
+
+    <h2>The camera</h2>
+    <p>
+      Blarf uses your iPhone's front camera to find your face and draw filters on it. That happens
+      entirely on your phone, using Apple's built-in face tracking. The camera image and the face
+      tracking data are used only to draw the picture on your screen, and they are never saved, sent
+      or shared.
+    </p>
+
+    <h2>Your photos</h2>
+    <p>
+      When you tap the shutter, Blarf saves that photo to your photo library. It asks only for
+      permission to <em>add</em> photos, so it can't see or read anything already in your library.
+      Blarf keeps no copy of its own.
+    </p>
+
+    <h2>No internet, no accounts, no tracking</h2>
+    <ul>
+      <li>Blarf never connects to the internet.</li>
+      <li>There are no accounts, logins or sign-ups.</li>
+      <li>There are no ads, no analytics and no third-party code that collects data.</li>
+      <li>Blarf doesn't track you across apps or websites, and it doesn't use any device identifier.</li>
+    </ul>
+
+    <h2>Children</h2>
+    <p>
+      Blarf is made to be safe for kids. Because it collects no personal information from anyone, it
+      collects none from children.
+    </p>
+
+    <h2>This website</h2>
+    <p>
+      This site has no cookies, no analytics and no scripts. Cloudflare, which serves it, keeps the
+      standard technical logs any web server keeps (such as IP addresses), for security and to run the
+      service; we don't use them to identify or track anyone.
+    </p>
+
+    <h2>Changes</h2>
+    <p>
+      If this policy ever changes, the new version will be posted here with a new date. Blarf will never
+      start collecting data without the policy, the app and its App Store listing saying so first.
+    </p>
+
+    <h2>Questions</h2>
+    <p>Write to <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+  </article>
+</Page>
