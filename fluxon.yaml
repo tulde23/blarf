@@ -1,0 +1,17 @@
+# What Fluxon knows about this project. "fluxon project" checks this file. Secrets are referred to by where they're kept, never written here.
+fluxon: 1
+name: blarf
+
+apps:
+  blarf:
+    framework: ios
+    root: .
+    ios:
+      scheme: Blarf
+      id: com.blarf.app
+      # team: ABCDE12345   # the Apple team that signs it
+      # appStore: keylo:<name>   # the App Store Connect API key (key, keyId, issuer), for uploads
+
+versions:
+  # marketing: app.json#expo.version   # where the app's version (1.2.3) is written
+  numbers: store   # the next build number is one more than the store's highest
