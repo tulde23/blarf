@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 
 struct ContentView: View {
@@ -8,6 +9,10 @@ struct ContentView: View {
     @State private var flash = false
     /// The photo just taken, shown in PhotoPreview until it's closed.
     @State private var photo: TakenPhoto?
+
+    /// A photo from the library, being sillied up in PhotoEditor.
+    @State private var picked: PhotosPickerItem?
+    @State private var editing: TakenPhoto?
 
     private struct TakenPhoto: Identifiable {
         let id = UUID()
@@ -38,9 +43,24 @@ struct ContentView: View {
                         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
                         .padding(.horizontal)
                 }
-                FilterPicker(selected: $selected)
+                FilterPicker(items: FilterCatalog.choices, selected: $selected)
                 ShutterButton(action: takePhoto)
                     .disabled(!camera.isSupported)
+                    .frame(maxWidth: .infinity)
+                    .overlay(alignment: .leading) {
+                        PhotosPicker(selection: $picked, matching: .images) {
+                            Image(systemName: "photo.on.rectangle.angled")
+                                .font(.system(size: 22, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .frame(width: 54, height: 54)
+                                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+                        }
+                        .accessibilityLabel("Put filters on a photo")
+                        .padding(.leading, 32)
+                    }
+                    .fullScreenCover(item: $editing) { photo in
+                        PhotoEditor(source: photo.image) { editing = nil }
+                    }
             }
             .padding(.bottom, 8)
         }
@@ -55,6 +75,20 @@ struct ContentView: View {
         }
         .onChange(of: selected) { _, id in
             camera.use(FilterCatalog.filter(id: id))
+        }
+        .onChange(of: picked) { _, item in
+            guard let item else { return }
+            Task {
+                // The system picker hands over only this one photo: no library permission.
+                if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
+                    camera.pause()
+                    editing = TakenPhoto(image: image)
+                }
+                picked = nil
+            }
+        }
+        .onChange(of: editing == nil) { _, closed in
+            if closed { camera.start() }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
@@ -79,69 +113,6 @@ struct ContentView: View {
             // Let the flash land before the preview slides up.
             try? await Task.sleep(for: .milliseconds(180))
             photo = TakenPhoto(image: image)
-        }
-    }
-}
-
-/// The filters along the bottom, as a carousel: whichever filter sits in the middle, right above
-/// the shutter, is the one on your face. Swipe to change it (it snaps, with a tick for each
-/// filter), or tap one to bring it to the middle. Its name shows above the row.
-private struct FilterPicker: View {
-    @Binding var selected: String
-    /// The filter scrolled to the middle; drives `selected`.
-    @State private var centered: String?
-
-    private let size: CGFloat = 64
-    private let spacing: CGFloat = 14
-
-    var body: some View {
-        VStack(spacing: 10) {
-            Text(FilterCatalog.filter(id: selected).name)
-                .font(.system(.headline, design: .rounded).weight(.bold))
-                .foregroundStyle(.black)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 4)
-                .background(Color.yellow, in: Capsule())
-                .contentTransition(.opacity)
-                .animation(.snappy, value: selected)
-                .accessibilityHidden(true)
-
-            GeometryReader { geo in
-                ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(spacing: spacing) {
-                        ForEach(FilterCatalog.all) { filter in
-                            let isCentered = filter.id == selected
-                            Button {
-                                withAnimation(.snappy) { centered = filter.id }
-                            } label: {
-                                Text(filter.icon)
-                                    .font(.system(size: 34))
-                                    .frame(width: size, height: size)
-                                    .background(.ultraThinMaterial, in: Circle())
-                                    .overlay(Circle().stroke(isCentered ? Color.yellow : .clear, lineWidth: 3))
-                                    .scaleEffect(isCentered ? 1.12 : 0.88)
-                                    .opacity(isCentered ? 1 : 0.8)
-                                    .animation(.snappy, value: isCentered)
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(filter.name)
-                            .accessibilityAddTraits(isCentered ? .isSelected : [])
-                        }
-                    }
-                    .scrollTargetLayout()
-                }
-                // Room either side so the first and last filters can reach the middle.
-                .contentMargins(.horizontal, (geo.size.width - size) / 2, for: .scrollContent)
-                .scrollTargetBehavior(.viewAligned)
-                .scrollPosition(id: $centered, anchor: .center)
-            }
-            .frame(height: size * 1.15)
-        }
-        .onAppear { centered = selected }
-        .onChange(of: centered) { _, id in
-            guard let id, id != selected else { return }
-            selected = id
-            UISelectionFeedbackGenerator().selectionChanged()
         }
     }
 }

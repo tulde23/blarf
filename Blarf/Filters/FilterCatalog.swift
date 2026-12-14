@@ -44,6 +44,9 @@ enum FilterCatalog {
 
     static let startingId = "dog"
 
+    /// The carousel's entries.
+    static let choices = all.map { FilterChoice(id: $0.id, name: $0.name, icon: $0.icon) }
+
     static func filter(id: String) -> FaceFilter {
         all.first { $0.id == id } ?? all[0]
     }

@@ -6,6 +6,8 @@ import SwiftUI
 /// (Messages, AirDrop, ...); Blarf itself still never touches the network.
 struct PhotoPreview: View {
     let image: UIImage
+    /// The left button: "Retake" after the camera, "Back" from the photo editor.
+    var againTitle = "Retake"
     var onClose: () -> Void
 
     @State private var saving = SaveState.idle
@@ -80,7 +82,7 @@ struct PhotoPreview: View {
     private var buttons: some View {
         HStack(spacing: 10) {
             Button(action: onClose) {
-                Label("Retake", systemImage: "arrow.counterclockwise")
+                Label(againTitle, systemImage: "arrow.counterclockwise")
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .overlay(RoundedRectangle(cornerRadius: 18).stroke(.white.opacity(0.7), lineWidth: 3))
             }

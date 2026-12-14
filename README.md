@@ -11,6 +11,7 @@ later) and SceneKit for the props. Face tracking needs a real phone; the simulat
 | --- | --- |
 | `Blarf/ContentView.swift` | The screen: camera, filter carousel, shutter |
 | `Blarf/PhotoPreview.swift` | The photo just taken: Retake, Save, Share |
+| `Blarf/PhotoMode/` | Filters on a photo from the library: faces found with Vision, flat props and Core Image warps. `PhotoTest.swift` renders every filter in the simulator (see its comment) |
 | `Blarf/SplashView.swift` | The animated splash; `Blarf-Info.plist` holds the still launch screen it starts from |
 | `Blarf/Camera/FaceCamera.swift` | The AR session, and the render-thread code that puts the chosen filter on the face |
 | `Blarf/Camera/PhotoSaver.swift` | Saves to Photos with add-only permission |

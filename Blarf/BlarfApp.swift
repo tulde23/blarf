@@ -4,6 +4,12 @@ import SwiftUI
 struct BlarfApp: App {
     @State private var showSplash = true
 
+    init() {
+        #if DEBUG
+        PhotoTest.runIfAsked()
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
             ZStack {

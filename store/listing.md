@@ -18,7 +18,7 @@ Comma-separated, no spaces after commas. Apple already searches the name and sub
 face filters,funny,silly,selfie,camera effects,mask,dog ears,alien,rainbow,kids,no ads,photo booth
 ```
 
-## Description (4000): 2926
+## Description (4000): 3116
 
 Silly face filters with nothing sneaky attached. No ads. No tracking. No accounts. Nothing ever leaves your phone.
 
@@ -58,6 +58,9 @@ Swipe through 38 filters that follow your face in 3D, and most of them react whe
 • Sleepy: close your eyes for Zzz's
 • Party: open wide for confetti
 • Robot: blink and your antenna lights up
+
+GOT A PHOTO ALREADY?
+Pick one from your library and silly it up: puppy ears, crowns, heart shades, big noses and big eyes, on every face in the picture. Blarf only sees the photo you pick.
 
 AND MORE
 Bunny, Kitty, Piggy, Alien, Heart shades, Clown, Fancy, Pirate, plus Snowy, Reindeer and Holiday for the winter.
