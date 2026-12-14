@@ -8,8 +8,8 @@ Blarf
 ## Subtitle (30): 26
 Silly face filters, no ads
 
-## Promotional text (170): 159
-Open your mouth and blarf a rainbow! Silly face filters that follow you in 3D. Free for real: no ads, no accounts, no tracking. Nothing ever leaves your phone.
+## Promotional text (170): 166
+No ads. No tracking. No accounts. Blarf never even goes online, so your face stays on your phone. 25 silly face filters, free for real. Open wide and blarf a rainbow!
 
 ## Keywords (100): 98
 Comma-separated, no spaces after commas. Apple already searches the name and subtitle, so these don't repeat them.
@@ -18,13 +18,25 @@ Comma-separated, no spaces after commas. Apple already searches the name and sub
 face filters,funny,silly,selfie,camera effects,mask,dog ears,alien,rainbow,kids,no ads,photo booth
 ```
 
-## Description (4000)
+## Description (4000): 2289
 
-Open your mouth. Blarf a rainbow.
+Silly face filters with nothing sneaky attached. No ads. No tracking. No accounts. Nothing ever leaves your phone.
 
-Blarf is a goofy little camera with 25 silly face filters that follow your face in 3D, and most of them react when you make a face back.
+Most "free" face filter apps make their money from you: ads between every photo, a "premium" pack behind a weekly subscription, and trackers watching what you do. Blarf has none of that. It was made by a dad whose daughter wanted funny filters without any of the junk, and it is free for everyone, for good.
 
-MAKE A FACE, GET A SURPRISE
+YOUR FACE STAYS ON YOUR PHONE
+• Blarf never connects to the internet. Not for ads, not for analytics, not for anything.
+• The camera is used only on your iPhone, to draw the filters on your face. Nothing is uploaded, stored on a server or "used to improve our services."
+• No accounts, no sign-in, no email address, no phone number.
+• No tracking, no analytics and no third-party code of any kind.
+• Your photos go only where you put them: tap the shutter and the photo is saved to your Photos. Blarf can add photos there but can't look through your library.
+• That is why the App Store privacy label says "Data Not Collected." It's true.
+
+FREE. REALLY.
+No price. No in-app purchases. No "premium" filters. No subscription hiding behind a free trial. No ads, ever. Every filter is yours from the first tap.
+
+OPEN YOUR MOUTH. BLARF A RAINBOW.
+Swipe through 25 filters that follow your face in 3D, and most of them react when you make a face back:
 • Blarf: open wide and a rainbow pours out
 • Pup: floppy ears and a nose, and a tongue when you open your mouth
 • Googly: giant googly eyes that slosh around when you shake your head
@@ -41,13 +53,8 @@ MAKE A FACE, GET A SURPRISE
 AND MORE
 Bunny, Kitty, Piggy, Alien, Heart shades, Clown, Fancy, Pirate, plus Snowy, Reindeer and Holiday for the winter.
 
-Tap the shutter and your photo is saved straight to Photos.
-
-FREE. REALLY.
-No price, no in-app purchases, no "premium" filters, and no subscription hiding behind a free trial. No ads, ever.
-
-NOTHING LEAVES YOUR PHONE
-Blarf never connects to the internet. There are no accounts, no analytics and no tracking. Your face and your photos stay on your phone, which is why the App Store says "Data Not Collected."
+SAFE TO HAND TO A KID
+There is nothing to buy, nothing to sign up for, no ads to tap and no strangers to talk to. Just a camera, a lot of silly faces, and a lot of giggling.
 
 Blarf needs an iPhone with Face ID (iPhone X or newer).
 
@@ -66,7 +73,7 @@ Answer "None" to everything → 4+.
 Data collection: **No, we do not collect data from this app.**
 
 ## Copyright
-2026 [your name or company]
+2026 Admonis LLC
 
 ## App Review notes
 
@@ -79,5 +86,16 @@ To try it: open the app, allow the camera, and open your mouth with the "Blarf" 
 selected.
 
 ## Screenshots
-6.9" iPhone (1320×2868), rendered by `python store/render.py` into `store/out/`. Put phone captures
-in `store/captures/` first; see the note at the top of `render.py`.
+`python store/render.py` writes one folder per App Store Connect slot. Each slot takes only its own
+sizes, so drop each folder on its matching slot:
+- `store/out/screenshots/iphone-6.9-inch/`: 1320×2868 (large display with Dynamic Island)
+- `store/out/screenshots/iphone-6.3-inch/`: 1206×2622 (medium display with Dynamic Island)
+- `store/out/screenshots/iphone-6.1-inch/`: 1179×2556 (medium display, older size)
+- `store/out/screenshots/iphone-6.5-inch/`: 1284×2778
+
+Screens without a real capture in `store/captures/` use a drawn mockup (`store/mockups.py`).
+Replace them with real captures before submitting for review.
+
+## Product page art
+`python store/product_page.py` writes `store/out/product-page/`: header 3840×1646, search results
+3840×2560, universal 5244×2950.
