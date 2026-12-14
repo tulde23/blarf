@@ -35,6 +35,5 @@ The landmark positions in `FaceSpot` are estimates; tune them by eye on a phone.
 ## Ideas for next
 
 - Video recording (ARSCNView + AVAssetWriter, or ReplayKit)
-- Warps (big eyes, tiny mouth) with a Metal shader over the face mesh
 - Face paint: a texture drawn in ARKit's face UV layout on `Parts.faceMesh`
 - An app icon (the App Store needs one before the first upload)
