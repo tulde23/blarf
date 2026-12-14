@@ -24,6 +24,17 @@ class FaceFilter: Identifiable {
 
     /// Called every frame the face is updated: drive props from its expressions here.
     func update(node: SCNNode, face: ARFaceAnchor) {}
+
+    /// A pass drawn over the whole finished picture while this filter is on (WarpFilter's
+    /// funhouse mirror), or nil. Read on the main thread.
+    var technique: SCNTechnique? { nil }
+
+    /// Called every frame after `update`, with the renderer and the screen's size in points,
+    /// for filters that need to know where the face is on screen.
+    func updateScreen(face: ARFaceAnchor, node: SCNNode, renderer: SCNSceneRenderer, screen: CGSize) {}
+
+    /// The face has gone from the camera.
+    func faceLost() {}
 }
 
 /// Rough landmarks in face-anchor space. Good enough for props; tune by eye on a device.

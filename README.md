@@ -15,6 +15,7 @@ later) and SceneKit for the props. Face tracking needs a real phone; the simulat
 | `Blarf/Camera/FaceCamera.swift` | The AR session, and the render-thread code that puts the chosen filter on the face |
 | `Blarf/Camera/PhotoSaver.swift` | Saves to Photos with add-only permission |
 | `Blarf/Filters/FaceFilter.swift` | The filter base class, face landmarks (`FaceSpot`) and shared parts |
+| `Blarf/Filters/WarpFilters.swift`, `Blarf/Camera/Warp.metal` | Funhouse-mirror filters: a screen pass that bulges or pinches spots on the face |
 | `Blarf/Filters/FilterCatalog.swift` | The list of filters, in picker order |
 | `Blarf/Filters/*Filter.swift` | One file per filter |
 | `Blarf/PrivacyInfo.xcprivacy` | Privacy manifest: no tracking, no data collected |

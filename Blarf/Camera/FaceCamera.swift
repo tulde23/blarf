@@ -11,13 +11,14 @@ final class FaceCamera: ObservableObject {
     /// Face tracking needs the TrueDepth camera (iPhone X and later).
     let isSupported = ARFaceTrackingConfiguration.isSupported
 
-    let sceneView = ARSCNView(frame: .zero)
+    let sceneView = FaceSceneView(frame: .zero)
     private let director = FilterDirector()
 
     init() {
         sceneView.delegate = director
         sceneView.automaticallyUpdatesLighting = true
         sceneView.autoenablesDefaultLighting = true
+        sceneView.onResize = { [director] size in director.screen = size }
         director.onProblem = { [weak self] message in
             DispatchQueue.main.async { self?.problem = message }
         }
@@ -37,6 +38,7 @@ final class FaceCamera: ObservableObject {
     }
 
     func use(_ filter: FaceFilter) {
+        sceneView.technique = filter.technique
         director.use(filter)
     }
 
@@ -62,6 +64,13 @@ private final class FilterDirector: NSObject, ARSCNViewDelegate {
         wanted = filter
         lock.unlock()
     }
+
+    /// The camera view's size in points, kept up to date from the main thread.
+    var screen: CGSize {
+        get { lock.lock(); defer { lock.unlock() }; return screenSize }
+        set { lock.lock(); screenSize = newValue; lock.unlock() }
+    }
+    private var screenSize = CGSize.zero
 
     func renderer(_ renderer: SCNSceneRenderer, nodeFor anchor: ARAnchor) -> SCNNode? {
         guard anchor is ARFaceAnchor else { return nil }
@@ -91,6 +100,12 @@ private final class FilterDirector: NSObject, ARSCNViewDelegate {
             (child.geometry as? ARSCNFaceGeometry)?.update(from: face.geometry)
         }
         filter.update(node: props, face: face)
+        filter.updateScreen(face: face, node: props, renderer: renderer, screen: screen)
+    }
+
+    func renderer(_ renderer: SCNSceneRenderer, didRemove node: SCNNode, for anchor: ARAnchor) {
+        guard anchor is ARFaceAnchor else { return }
+        shown?.faceLost()
     }
 
     func session(_ session: ARSession, didFailWithError error: Error) {
@@ -102,10 +117,20 @@ private final class FilterDirector: NSObject, ARSCNViewDelegate {
     }
 }
 
+/// The AR view, telling the filters its size (they need it to find the face on screen).
+final class FaceSceneView: ARSCNView {
+    var onResize: ((CGSize) -> Void)?
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        onResize?(bounds.size)
+    }
+}
+
 /// The camera view, for SwiftUI.
 struct CameraView: UIViewRepresentable {
     let camera: FaceCamera
 
-    func makeUIView(context: Context) -> ARSCNView { camera.sceneView }
-    func updateUIView(_ uiView: ARSCNView, context: Context) {}
+    func makeUIView(context: Context) -> FaceSceneView { camera.sceneView }
+    func updateUIView(_ uiView: FaceSceneView, context: Context) {}
 }
