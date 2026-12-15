@@ -72,9 +72,9 @@ There is nothing to buy, nothing to sign up for, no ads to tap and no strangers 
 Blarf needs an iPhone with Face ID (iPhone X or newer).
 
 ## URLs
-- Support: https://blarf.admonis.app/support/
-- Marketing: https://blarf.admonis.app/
-- Privacy policy: https://blarf.admonis.app/privacy/
+- Support: https://blarf.app/support/
+- Marketing: https://blarf.app/
+- Privacy policy: https://blarf.app/privacy/
 
 ## Category
 Primary: Photo & Video. Secondary: Entertainment. Not the Kids category.

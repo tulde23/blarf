@@ -1,7 +1,7 @@
 // Facts the pages share. Change them here, not in the pages.
 export const site = {
   name: 'Blarf',
-  url: 'https://blarf.admonis.app',
+  url: 'https://blarf.app',
   // The support address. It appears in the footer and on the support and privacy pages.
   email: 'support@admonis.app',
   // The day the privacy policy last changed.
