@@ -57,7 +57,7 @@ const tricks = [
 ];
 
 const stores = [
-  { link: site.appStore, get: '🍎 Get it for iPhone', soon: '🍎 iPhone: coming soon' },
+  { link: site.appStore || site.testFlight, get: site.appStore ? '🍎 Get it for iPhone' : '🍎 Try the iPhone test version', soon: '🍎 iPhone: coming soon' },
   { link: site.googlePlay, get: '🤖 Get it for Android', soon: '🤖 Android: coming soon' },
 ];
 
