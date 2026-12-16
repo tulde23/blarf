@@ -1,7 +1,7 @@
 /*
  * Blarf: as silly as a website can be without a single line of JavaScript.
  * Bouncy rainbow letters, a googly-eyed blob that blarfs a rainbow, wobbly sticker cards,
- * confetti, squiggles. All CSS, so the Content Security Policy stays strict.
+ * creatures behind the page that throw up rainbows, squiggles. All CSS, so the Content Security Policy stays strict.
  * Everything that moves stops for people who ask for less motion (bottom of the file).
  */
 :root {
@@ -23,22 +23,13 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; background: var(--paper); }
 
 body {
   margin: 0;
   color: var(--ink);
   font: 18px/1.6 var(--font);
-  background-color: var(--paper);
-  /* Sprinkles. */
-  background-image:
-    radial-gradient(circle at 20% 30%, var(--pink) 0 5px, transparent 6px),
-    radial-gradient(circle at 70% 80%, var(--blue) 0 4px, transparent 5px),
-    radial-gradient(circle at 85% 20%, var(--yellow) 0 6px, transparent 7px),
-    radial-gradient(circle at 40% 65%, var(--green) 0 4px, transparent 5px),
-    radial-gradient(circle at 10% 90%, var(--purple) 0 3px, transparent 4px);
-  background-size: 260px 240px, 310px 290px, 230px 270px, 350px 330px, 280px 300px;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 a { color: inherit; text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-color: var(--pink); }
@@ -247,6 +238,78 @@ details ul li::before { content: '✨'; }
 .bottom p { margin: 6px 0; }
 .bottom .wave { font-size: 32px; display: inline-block; animation: wave 1.8s ease-in-out infinite; transform-origin: 70% 80%; }
 
+/* ───── Peekers: the moving background, one fixed layer behind the page, all CSS ─────
+ * Four googly-eyed creatures take turns, nine seconds each: pop out, gag, and throw up a rainbow.
+ * Where it lands, the rainbow sweeps over the whole page and leaves a new background color. They
+ * stay in the lower half of the window, so none is ever behind the logo or the big BLARF!. */
+.bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--paper); }
+
+@property --r { syntax: '<length-percentage>'; inherits: false; initial-value: 0px; }
+.flood {
+  position: absolute; inset: 0; --r: 0px;
+  background: radial-gradient(circle at var(--at),
+    var(--c) calc(var(--r) - 36vmax),
+    var(--purple) calc(var(--r) - 36vmax + 1px) calc(var(--r) - 30vmax), var(--blue) calc(var(--r) - 30vmax + 1px) calc(var(--r) - 24vmax),
+    var(--green) calc(var(--r) - 24vmax + 1px) calc(var(--r) - 18vmax), var(--yellow) calc(var(--r) - 18vmax + 1px) calc(var(--r) - 12vmax),
+    var(--orange) calc(var(--r) - 12vmax + 1px) calc(var(--r) - 6vmax), var(--red) calc(var(--r) - 6vmax + 1px) var(--r), transparent calc(var(--r) + 1px));
+  animation: flood 36s var(--d) infinite both;
+}
+/* Spreads on top of the last color, then waits underneath until the next one has covered it. */
+@keyframes flood {
+  0%, 11% { --r: 0px; z-index: 2; visibility: hidden; animation-timing-function: ease-in; }
+  11.1% { --r: 0px; visibility: visible; animation-timing-function: ease-in; }
+  19% { --r: 185vmax; z-index: 2; visibility: visible; }
+  19.1%, 44.5% { --r: 185vmax; z-index: 1; visibility: visible; }
+  44.6%, 100% { --r: 0px; z-index: 1; visibility: hidden; }
+}
+
+.peeker { --s: 150px; position: absolute; z-index: 3; left: var(--x); top: var(--y); width: var(--s); height: var(--s); scale: var(--flip, 1) 1; }
+.peeker > div { position: absolute; inset: 0; animation: peek 36s var(--d) infinite both; }
+.peeker b {
+  position: absolute; inset: 0; z-index: 1; background: var(--c); border: 5px solid var(--ink);
+  border-radius: 48% 52% 40% 42% / 56% 54% 46% 44%; transform-origin: 50% 100%; animation: gag 36s var(--d) infinite both;
+}
+.peeker b::before, .peeker b::after {
+  content: ''; position: absolute; top: 16%; width: 31%; height: 31%; border: 4px solid var(--ink); border-radius: 50%;
+  background: radial-gradient(circle at 50% 62%, var(--ink) 0 34%, #fff 37%); animation: look 5s steps(1) infinite, blink 4.3s var(--d) infinite;
+}
+.peeker b::before { left: 20%; } .peeker b::after { right: 10%; }
+.peeker s { position: absolute; z-index: 2; left: 60%; top: 54%; width: 26%; height: 28%; border-radius: 50%; background: var(--ink); animation: mouth 36s var(--d) infinite both; }
+.peeker svg { position: absolute; z-index: 3; left: 73%; top: 68%; width: 1px; height: 1px; overflow: visible; fill: none; stroke-width: 12; stroke-linecap: round; }
+.peeker path { stroke-dasharray: 1500; animation: hurl 36s var(--d) infinite both; }
+
+/* Who goes when, where from, and the color each leaves behind. */
+.flood.one { --at: 230px 100%; --c: #dff5ff; --d: 0s; }
+.peeker.one { --x: calc(var(--s) * -0.25); --y: max(54vh, 350px); --hx: -125%; --hy: 12%; --flip: 1; --c: var(--green); --d: 0s; }
+.flood.two { --at: calc(100% - 330px) 100%; --c: #ffe3ec; --d: -27s; }
+.peeker.two { --x: calc(95% - var(--s)); --y: calc(100% - var(--s) * 0.79); --hx: 0; --hy: 115%; --flip: -1; --c: var(--blue); --d: -27s; }
+.flood.three { --at: calc(100% - 230px) 100%; --c: #e2f8e6; --d: -18s; }
+.peeker.three { --x: calc(100% - var(--s) * 0.75); --y: max(54vh, 350px); --hx: -125%; --hy: 12%; --flip: -1; --c: var(--yellow); --d: -18s; }
+.flood.four { --at: calc(5% + 290px) 100%; --c: #fff4e0; --d: -9s; }
+.peeker.four { --x: 5%; --y: calc(100% - var(--s) * 0.79); --hx: 0; --hy: 115%; --flip: 1; --c: var(--pink); --d: -9s; }
+
+/* Out for a rainbow, then once more just for a look. */
+@keyframes peek {
+  0%, 22.5%, 52%, 65%, 100% { transform: translate(var(--hx), var(--hy)); }
+  3%, 20.5%, 55%, 62% { transform: translate(0, 0); }
+}
+@keyframes gag {
+  0%, 4.5%, 18.5%, 100% { transform: scale(1, 1); }
+  5.2% { transform: scale(1.1, 0.88); } 5.9% { transform: scale(0.95, 1.07); } 6.6% { transform: scale(1.12, 0.86); }
+  7.6% { transform: scale(0.88, 1.16) rotate(-6deg); } 8.4% { transform: scale(1.08, 0.94) rotate(8deg); }
+  10% { transform: scale(1.03, 0.98) rotate(6deg); } 12% { transform: scale(1.08, 0.94) rotate(8deg); }
+  14% { transform: scale(1.03, 0.98) rotate(6deg); } 16% { transform: scale(1.06, 0.95) rotate(7deg); }
+}
+@keyframes mouth { 0%, 7.4%, 18.5%, 100% { transform: scale(0.7, 0.16); } 8.2%, 17% { transform: scale(1, 1); } }
+@keyframes hurl {
+  0%, 8% { stroke-dashoffset: 1500; visibility: hidden; } 8.1% { stroke-dashoffset: 1500; visibility: visible; }
+  12%, 16% { stroke-dashoffset: 0; visibility: visible; }
+  20% { stroke-dashoffset: -1500; visibility: visible; } 20.1%, 100% { stroke-dashoffset: -1500; visibility: hidden; }
+}
+@keyframes look { 0%, 100% { rotate: 0deg; } 25% { rotate: 80deg; } 50% { rotate: -80deg; } 75% { rotate: 170deg; } }
+@keyframes blink { 0%, 93%, 100% { scale: 1 1; } 96% { scale: 1 0.08; } }
+@media (max-width: 640px) { .peeker { --s: 92px; } .peeker svg { stroke-width: 8; scale: 0.7; } }
+
 /* ───── Motion ───── */
 @keyframes bounce { 0%, 100% { translate: 0 0; } 40% { translate: 0 -18px; } 60% { translate: 0 2px; } }
 @keyframes jiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
@@ -263,3 +326,4 @@ details ul li::before { content: '✨'; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .mascot .barf { stroke-dashoffset: 0; }
 }
+@media (prefers-reduced-motion: reduce) { .flood, .peeker svg { display: none; } .peeker s { transform: scale(0.7, 0.16); } }

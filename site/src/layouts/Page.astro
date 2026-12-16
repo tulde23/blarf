@@ -1,6 +1,7 @@
 ---
 import '../styles/site.css';
 import { site } from '../site';
+import Peekers from './Peekers.astro';
 
 interface Props {
   title: string;
@@ -28,6 +29,7 @@ const nav = [
     <meta name="theme-color" content="#fff7ec" />
   </head>
   <body>
+    <Peekers />
     <header class="top">
       <a class="brand" href="/" aria-label="Blarf home">
         <img src="/favicon.svg" alt="" width="32" height="32" />

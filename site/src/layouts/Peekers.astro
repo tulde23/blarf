@@ -1,0 +1,20 @@
+---
+// The moving background: four creatures that take turns throwing up a rainbow, which washes over the
+// page and changes its color. The motion is all in site.css (Peekers).
+const colors = ['#ff4d6d', '#ff8c42', '#ffd23f', '#3ccf91', '#4d9fff', '#9b5de5'];
+// The rainbow's six stripes, from the mouth: down from the side of the window, or up and over.
+const down = ['M-5 6 C100 5, 173 30, 167 1300', 'M-4 4 C90 -4, 162 24, 156 1300', 'M-3 2 C80 -13, 151 18, 145 1300', 'M-2 0 C70 -22, 140 12, 134 1300', 'M-1 -2 C60 -31, 129 6, 123 1300', 'M0 -4 C50 -40, 118 0, 112 1300'];
+const over = ['M-5 6 C70 -130, 171 -130, 181 500', 'M-4 4 C62 -142, 160 -142, 170 500', 'M-3 2 C54 -154, 149 -154, 159 500', 'M-2 0 C46 -166, 138 -166, 148 500', 'M-1 -2 C38 -178, 127 -178, 137 500', 'M0 -4 C30 -190, 116 -190, 126 500'];
+const creatures = [{ name: 'one', stripes: down }, { name: 'two', stripes: over }, { name: 'three', stripes: down }, { name: 'four', stripes: over }];
+---
+<div class="bg" aria-hidden="true">
+  {creatures.map((c) => <div class={`flood ${c.name}`} />)}
+  {creatures.map((c) => (
+    <div class={`peeker ${c.name}`}>
+      <div>
+        <b /><s />
+        <svg>{c.stripes.map((d, i) => <path d={d} stroke={colors[i]} />)}</svg>
+      </div>
+    </div>
+  ))}
+</div>
