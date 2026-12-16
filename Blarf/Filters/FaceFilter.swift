@@ -12,10 +12,23 @@ class FaceFilter: Identifiable {
     let name: String
     let icon: String
 
-    init(id: String, name: String, icon: String) {
+    /// Where this filter's size slider starts, 0...1, or nil if it has none.
+    let startingAmount: Double?
+
+    /// The slider, 0...1. Set on the main thread, read on the render thread.
+    var amount: Double {
+        get { lock.lock(); defer { lock.unlock() }; return slider }
+        set { lock.lock(); slider = newValue; lock.unlock() }
+    }
+    private var slider: Double
+    private let lock = NSLock()
+
+    init(id: String, name: String, icon: String, startingAmount: Double? = nil) {
         self.id = id
         self.name = name
         self.icon = icon
+        self.startingAmount = startingAmount
+        slider = startingAmount ?? 0
     }
 
     /// The props for one face. Any `FaceMeshNode` in the tree is kept matched to the

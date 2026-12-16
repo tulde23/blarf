@@ -227,7 +227,7 @@ fun PhotoEditor(source: Bitmap, onClose: () -> Unit) {
                     if (faces == null) CircularProgressIndicator(color = Look.sun)
                     Text(
                         if (faces == null) "Looking for faces…"
-                        else "Couldn't find a face in this one. Try a photo where faces are big and looking at the camera.",
+                        else "Couldn't find a face in this one. Try a photo where a person, cat or dog is close up and looking at the camera.",
                         style = Look.text, color = Color.White, textAlign = TextAlign.Center,
                     )
                 }

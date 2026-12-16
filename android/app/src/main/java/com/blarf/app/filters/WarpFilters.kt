@@ -14,13 +14,10 @@ import kotlin.math.min
  * A funhouse-mirror filter: instead of putting props on the face, it bends the picture itself,
  * bulging some spots out (a giant nose) and pinching others in (tiny eyes).
  */
-class WarpFilter(id: String, name: String, icon: String, private val spots: (Face) -> List<Spot>) : FaceFilter(id, name, icon) {
+class WarpFilter(id: String, name: String, icon: String, private val spots: (Face) -> List<Spot>) : FaceFilter(id, name, icon, startingAmount = Strength.NORMAL) {
     /** One round spot, in face space like a prop: its size in meters, and a strength above 0 to
      *  bulge (up to about 0.9) or below 0 to pinch. */
     class Spot(val at: Vec3, val radius: Float, val strength: Float)
-
-    /** The slider, 0...1. See [Strength]. Set on the main thread, read on the render thread. */
-    @Volatile var amount = Strength.NORMAL
 
     override fun bend(face: Face, view: View): Bend {
         val values = FloatArray(16)

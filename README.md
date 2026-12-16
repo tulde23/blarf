@@ -25,6 +25,8 @@ wear the filters on a photo instead: see `Blarf/Camera/StandIn.swift`.
 | `Blarf/Filters/WarpFilters.swift`, `Strength.swift`, `Blarf/Camera/ScreenBend.swift`, `Warp.metal` | Funhouse-mirror filters, their slider, and the screen passes that bulge or pinch spots on the face |
 | `Blarf/Filters/SquishyFilter.swift` | Drag the face to stretch it; strokes are pinned to the face and drawn by the squish pass in `Warp.metal` |
 | `Blarf/Filters/FilterCatalog.swift` | The list of filters, in picker order |
+| `Blarf/Filters/HairFilters.swift`, `Blarf/Camera/FaceColors.swift` | Wigs, bald heads, unibrow and beard, and the skin and eyebrow colors they match |
+| `Blarf/PhotoMode/PhotoPets.swift` | Cats and dogs in photos, found with Vision. Android uses its own two models (`PhotoPets.kt`, credits in `android/licenses`) |
 | `Blarf/Filters/*Filter.swift` | One file per filter |
 | `Blarf/PrivacyInfo.xcprivacy` | Privacy manifest: no tracking, no data collected |
 
@@ -62,5 +64,4 @@ and has no internet permission at all. Keep it that way when updating MediaPipe.
 
 ## Ideas for next
 
-- Cats and dogs: Vision finds their eyes, ears and noses on iPhone; Android would need its own model
 - Face paint: a texture drawn in ARKit's face UV layout on `Parts.faceMesh`

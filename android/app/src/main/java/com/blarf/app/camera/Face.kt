@@ -1,5 +1,6 @@
 package com.blarf.app.camera
 
+import android.graphics.Color
 import android.opengl.Matrix
 import com.blarf.app.scene.Vec3
 import com.blarf.app.scene.transformPoint
@@ -30,6 +31,10 @@ class Face(
     /** Every point of the face mesh in camera space, right over its place in the picture. */
     val points: FloatArray,
     val expressions: Map<String, Float>,
+    /** The skin's color in this picture. */
+    val skin: Int = Color.rgb(224, 178, 150),
+    /** The eyebrows' color, for hair that matches. */
+    val hair: Int = Color.rgb(70, 46, 32),
 ) {
     val fromCamera = FloatArray(16).also { Matrix.invertM(it, 0, toCamera, 0) }
 

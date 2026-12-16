@@ -18,6 +18,9 @@ struct Face {
     /// What the eyes look at, in face space.
     var lookAtPoint = SIMD3<Float>(0, 0, 0.5)
     var expressions: [ARFaceAnchor.BlendShapeLocation: Float] = [:]
+    /// The person's skin and eyebrow colors in this picture (see FaceColors).
+    var skin = UIColor(red: 0.88, green: 0.7, blue: 0.59, alpha: 1)
+    var hair = UIColor(red: 0.27, green: 0.18, blue: 0.13, alpha: 1)
 
     /// One expression, 0 (neutral) to 1 (fully), e.g. `.jawOpen`, `.browInnerUp`, `.eyeBlinkLeft`.
     func amount(_ shape: ARFaceAnchor.BlendShapeLocation) -> Float { expressions[shape] ?? 0 }

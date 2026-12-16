@@ -3,7 +3,7 @@ export const site = {
   name: 'Blarf',
   url: 'https://blarf.app',
   // The support address. It appears in the footer and on the support and privacy pages.
-  email: 'support@admonis.app',
+  email: 'support@blarf.app',
   // The day the privacy policy last changed.
   policyDate: 'December 15, 2026',
   // Set each to its store link once the app is live there; until then the button says "coming soon".

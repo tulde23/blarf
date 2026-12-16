@@ -2,6 +2,7 @@ package com.blarf.app.camera
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Color
 import com.blarf.app.scene.Vec3
 import com.blarf.app.scene.transformDirection
 import com.blarf.app.scene.transformPoint
@@ -87,7 +88,28 @@ class FaceTracker(context: Context, private val model: FaceModel) {
             .associate { it.categoryName() to it.score() }
         val toCamera = matrix.copyOf()
         for (k in 12..14) toCamera[k] /= 100f  // MediaPipe works in centimeters
-        return Face(toCamera, place(marks, toCamera, picture.width.toFloat() / picture.height), shapes)
+        return Face(toCamera, place(marks, toCamera, picture.width.toFloat() / picture.height), shapes, skin.look(picture, marks), hair.look(picture, marks))
+    }
+
+    private val skin = Tone(SKIN, darkest = false)
+    private val hair = Tone(BROWS, darkest = true)
+
+    /** A color in the picture, averaged from some points on the face and followed slowly so it
+     *  doesn't flicker. */
+    private class Tone(private val points: IntArray, private val darkest: Boolean) {
+        private var last: FloatArray? = null
+
+        fun look(picture: Bitmap, marks: List<NormalizedLandmark>): Int {
+            val seen = points.map {
+                picture.getPixel((marks[it].x() * picture.width).toInt().coerceIn(0, picture.width - 1), (marks[it].y() * picture.height).toInt().coerceIn(0, picture.height - 1))
+            }.sortedBy { Color.red(it) + Color.green(it) + Color.blue(it) }
+            // For skin, the middling ones, so hair, glasses and shine don't count.
+            val some = if (darkest) seen.take(seen.size / 2) else seen.subList(seen.size / 3, seen.size - seen.size / 4)
+            val now = listOf(Color::red, Color::green, Color::blue).map { part -> some.map { part(it) }.average().toFloat() }.toFloatArray()
+            val color = last?.let { old -> FloatArray(3) { old[it] + (now[it] - old[it]) * 0.1f } } ?: now
+            last = color
+            return Color.rgb(color[0].toInt(), color[1].toInt(), color[2].toInt())
+        }
     }
 
     fun close() = landmarker.close()
@@ -116,5 +138,11 @@ class FaceTracker(context: Context, private val model: FaceModel) {
 
     companion object {
         const val MODEL = "face_landmarker.task"
+
+        /** Points on the forehead, between the eyebrows and on the cheeks. */
+        private val SKIN = intArrayOf(9, 8, 151, 108, 337, 107, 336, 50, 280, 101, 330, 205, 425)
+
+        /** Along both eyebrows. */
+        private val BROWS = intArrayOf(63, 105, 66, 52, 65, 53, 293, 334, 296, 282, 295, 283)
     }
 }

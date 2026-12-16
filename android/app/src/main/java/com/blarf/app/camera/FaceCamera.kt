@@ -195,7 +195,7 @@ class FaceCamera(private val context: Context) {
             val tracker = tracker ?: FaceTracker(context, model).also { tracker = it }
             lastTime = max(lastTime + 1, SystemClock.uptimeMillis())
             val small = smallMirrored(picture)
-            tracker.find(small, lastTime)?.let { if (acting.isEmpty()) it else Face(it.toCamera, it.points, it.expressions + acting) }
+            tracker.find(small, lastTime)?.let { if (acting.isEmpty()) it else Face(it.toCamera, it.points, it.expressions + acting, it.skin, it.hair) }
         } catch (e: RuntimeException) {
             Log.e(TAG, "Face tracking failed", e)
             null

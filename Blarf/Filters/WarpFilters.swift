@@ -17,13 +17,7 @@ class WarpFilter: FaceFilter {
 
     override var isBendy: Bool { true }
 
-    /// The slider, 0...1 (see Strength). Set on the main thread, read on the render thread.
-    var amount: Double {
-        get { lock.lock(); defer { lock.unlock() }; return slider }
-        set { lock.lock(); slider = newValue; lock.unlock() }
-    }
-    private var slider = Strength.normal
-    private let lock = NSLock()
+    init(id: String, name: String, icon: String) { super.init(id: id, name: name, icon: icon, startingAmount: Strength.normal) }
 
     /// The spots for this frame. At most four.
     func spots(face: Face) -> [Spot] { [] }

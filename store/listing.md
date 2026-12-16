@@ -9,7 +9,7 @@ Blarf
 Silly face filters, no ads
 
 ## Promotional text (170): 166
-No ads. No tracking. No accounts. Blarf never even goes online, so your face stays on your phone. 40 silly face filters, free for real. Open wide and blarf a rainbow!
+No ads. No tracking. No accounts. Blarf never even goes online, so your face stays on your phone. 48 silly face filters, free for real. Open wide and blarf a rainbow!
 
 ## Keywords (100): 98
 Comma-separated, no spaces after commas. Apple already searches the name and subtitle, so these don't repeat them.
@@ -18,7 +18,7 @@ Comma-separated, no spaces after commas. Apple already searches the name and sub
 face filters,funny,silly,selfie,camera effects,mask,dog ears,alien,rainbow,kids,no ads,photo booth
 ```
 
-## Description (4000): 3483
+## Description (4000): 3642
 
 Silly face filters with nothing sneaky attached. No ads. No tracking. No accounts. Nothing ever leaves your phone.
 
@@ -37,7 +37,7 @@ FREE. REALLY.
 No price. No in-app purchases. No "premium" filters. No subscription hiding behind a free trial. No ads, ever. Every filter is yours from the first tap.
 
 OPEN YOUR MOUTH. BLARF A RAINBOW.
-Swipe through 40 filters that follow your face in 3D, and most of them react when you make a face back:
+Swipe through 48 filters that follow your face in 3D, and most of them react when you make a face back:
 • Blarf: open wide and a rainbow pours out
 • Pup: floppy ears and a nose, and a tongue when you open your mouth
 • Googly: giant googly eyes that slosh around when you shake your head
@@ -45,6 +45,8 @@ Swipe through 40 filters that follow your face in 3D, and most of them react whe
 • Cool: pixel shades drop onto your eyes; raise your eyebrows to flip them up
 • Big Nose, Big Eyes, Big Ears, Big Head, Big Mouth and Pinchy: funhouse-mirror faces, with a slider from teeny to enormous
 • Squishy: your face is putty. Drag it on the screen to pull your nose out or stretch your cheeks
+• Baldy, Afro, Mohawk, Pigtails, Bowl Cut and Long Locks: new hair, or none at all
+• Unibrow and Beard: slide from scruffy to enormous
 • Dragon: open your mouth and breathe fire
 • Steamy: frown and your face goes red, with steam out of your ears
 • Boo: open wide and a BOO! comes out
@@ -68,7 +70,7 @@ MAKE A VIDEO
 Tap the button for a photo, or hold it down for a video, sound and all.
 
 GOT A PHOTO ALREADY?
-Pick one from your library and silly it up: puppy ears, crowns, heart shades, big noses and big eyes, on every face in the picture. Blarf only sees the photo you pick.
+Pick one from your library and silly it up: puppy ears, crowns, heart shades, big noses and big eyes, on every face in the picture, cats and dogs included. Blarf only sees the photo you pick.
 
 AND MORE
 Bunny, Kitty, Piggy, Alien, Heart shades, Clown, Fancy, Pirate, plus Snowy, Reindeer and Holiday for the winter.
@@ -131,7 +133,7 @@ Blarf
 ## Short description (80): 69
 Silly face filters. No ads, no tracking, no accounts. Free, for real.
 
-## Full description (4000): 3474
+## Full description (4000): 3633
 
 Silly face filters with nothing sneaky attached. No ads. No tracking. No accounts. Nothing ever leaves your phone.
 
@@ -150,7 +152,7 @@ FREE. REALLY.
 No price. No in-app purchases. No "premium" filters. No subscription hiding behind a free trial. No ads, ever. Every filter is yours from the first tap.
 
 OPEN YOUR MOUTH. BLARF A RAINBOW.
-Swipe through 40 filters that follow your face in 3D, and most of them react when you make a face back:
+Swipe through 48 filters that follow your face in 3D, and most of them react when you make a face back:
 • Blarf: open wide and a rainbow pours out
 • Pup: floppy ears and a nose, and a tongue when you open your mouth
 • Googly: giant googly eyes that slosh around when you shake your head
@@ -158,6 +160,8 @@ Swipe through 40 filters that follow your face in 3D, and most of them react whe
 • Cool: pixel shades drop onto your eyes; raise your eyebrows to flip them up
 • Big Nose, Big Eyes, Big Ears, Big Head, Big Mouth and Pinchy: funhouse-mirror faces, with a slider from teeny to enormous
 • Squishy: your face is putty. Drag it on the screen to pull your nose out or stretch your cheeks
+• Baldy, Afro, Mohawk, Pigtails, Bowl Cut and Long Locks: new hair, or none at all
+• Unibrow and Beard: slide from scruffy to enormous
 • Dragon: open your mouth and breathe fire
 • Steamy: frown and your face goes red, with steam out of your ears
 • Boo: open wide and a BOO! comes out
@@ -181,7 +185,7 @@ MAKE A VIDEO
 Tap the button for a photo, or hold it down for a video, sound and all.
 
 GOT A PHOTO ALREADY?
-Pick one from your library and silly it up: puppy ears, crowns, heart shades, big noses and big eyes, on every face in the picture. Blarf only sees the photo you pick.
+Pick one from your library and silly it up: puppy ears, crowns, heart shades, big noses and big eyes, on every face in the picture, cats and dogs included. Blarf only sees the photo you pick.
 
 AND MORE
 Bunny, Kitty, Piggy, Alien, Heart shades, Clown, Fancy, Pirate, plus Snowy, Reindeer and Holiday for the winter.

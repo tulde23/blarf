@@ -33,8 +33,8 @@ android {
 
     buildFeatures { compose = true }
 
-    // MediaPipe maps the face model straight out of the APK.
-    androidResources { noCompress += "task" }
+    // The models are mapped straight out of the APK.
+    androidResources { noCompress += listOf("task", "tflite") }
 }
 
 // MediaPipe ships with a usage logger that uploads to Google through these libraries. Blarf sends
@@ -59,4 +59,7 @@ dependencies {
     implementation("androidx.camera:camera-camera2:1.6.2")
     implementation("androidx.camera:camera-lifecycle:1.6.2")
     implementation("com.google.mediapipe:tasks-vision:1.4.0")
+    // Runs the model that finds a pet's eyes and nose. (ONNX Runtime is no good here: it's far
+    // bigger, and its library adds internet access and telemetry to the app.)
+    implementation("com.google.ai.edge.litert:litert:1.4.1")
 }

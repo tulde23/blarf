@@ -19,7 +19,6 @@ import com.blarf.app.camera.View
 import com.blarf.app.filters.Emoji
 import com.blarf.app.filters.FilterCatalog
 import com.blarf.app.filters.Strength
-import com.blarf.app.filters.WarpFilter
 import com.blarf.app.photo.PhotoCatalog
 import com.blarf.app.photo.PhotoFaces
 import com.blarf.app.photo.PhotoFiles
@@ -38,8 +37,9 @@ import org.json.JSONObject
  *
  *     D=/sdcard/Android/data/com.blarf.app/files
  *     adb push face.jpg $D/live.jpg       # one face, upright 9:16, for the live filters
- *     adb push group.jpg $D/photo.jpg     # any photo, for the photo filters
+ *     adb push group.jpg $D/photo.jpg     # any photo, for the photo filters; photo-2.jpg and so on too
  *     adb shell am start -n com.blarf.app/.FilterTestActivity
+ *     #   add --es only bald,afro to draw just those live filters
  *     adb logcat -s BlarfTest             # ends with "done"
  *     adb pull $D/out
  *
@@ -63,6 +63,7 @@ class FilterTestActivity : Activity() {
 
     private fun run() {
         val folder = getExternalFilesDir(null)!!
+        val only = intent.getStringExtra("only")?.split(",")
         val out = File(folder, "out").apply { deleteRecursively(); mkdirs() }
         fun save(image: Bitmap, name: String) = File(out, "$name.jpg").outputStream().use { image.compress(Bitmap.CompressFormat.JPEG, 90, it) }
 
@@ -81,11 +82,12 @@ class FilterTestActivity : Activity() {
             val acting = Face(face.toCamera, face.points, mapOf(
                 "jawOpen" to 0.7f, "browInnerUp" to 0.8f, "mouthSmileLeft" to 0.7f, "mouthSmileRight" to 0.7f,
                 "browDownLeft" to 0.4f, "browDownRight" to 0.4f, "mouthPucker" to 0.6f, "eyeLookUpLeft" to 0.4f, "eyeLookUpRight" to 0.4f,
-            ))
+            ), face.skin, face.hair)
+            Log.i(TAG, "brows " + listOf(107, 105, 70, 336, 334, 300).joinToString { i -> transformPoint(face.fromCamera, Vec3(face.points[i * 3], face.points[i * 3 + 1], face.points[i * 3 + 2])).run { "%.3f %.3f %.3f".format(x, y, z) } })
             File(out, "face.json").writeText(forIPhone(face, model))
             openGl()
             val gpu = Gpu(model)
-            for ((mood, who) in listOf("calm" to face, "acting" to acting)) for (filter in FilterCatalog.all) {
+            for ((mood, who) in listOf("calm" to face, "acting" to acting)) for (filter in FilterCatalog.all.filter { only == null || it.id in only }) {
                 val stage = Stage(gpu)
                 // Squishy: pull the nose to the right.
                 val (noseX, noseY) = View(picture.width.toFloat() / picture.height, 540f / 1170).onScreen(transformPoint(who.toCamera, who.nose))
@@ -101,15 +103,16 @@ class FilterTestActivity : Activity() {
                 }
                 save(gpu.read(), "live-$mood-${filter.id}")
             }
-            // The funhouse warps with the slider at both ends.
-            for (filter in WarpFilter.all) for ((end, amount) in listOf("least" to 0f, "most" to 1f)) {
+            // Filters with a slider, at both ends of it.
+            for (filter in FilterCatalog.all.filter { it.startingAmount != null && (only == null || it.id in only) }) for ((end, amount) in listOf("least" to 0f, "most" to 1f)) {
                 filter.amount = amount
                 val stage = Stage(gpu)
                 stage.take(picture, acting)
                 repeat(3) { stage.draw(listOf(filter), 540, 1170, 1 / 30f) }
                 save(gpu.read(), "slider-$end-${filter.id}")
-                filter.amount = Strength.NORMAL
+                filter.amount = filter.startingAmount!!
             }
+            if (only != null) return
             // A two-second silent video of one filter.
             val clip = VideoRecorder(File(out, "clip.mp4"), 540, 1170, sound = false)
             val stage = Stage(gpu)
@@ -132,16 +135,17 @@ class FilterTestActivity : Activity() {
             tracker.close()
         }
 
-        File(folder, "photo.jpg").takeIf { it.exists() }?.let { file ->
+        for (file in folder.listFiles { f -> f.name.startsWith("photo") && f.extension == "jpg" }.orEmpty().sorted()) {
+            val name = file.nameWithoutExtension
             // Opened the way a picked photo is.
             val photo = checkNotNull(PhotoFiles.open(this, Uri.fromFile(file))) { "Couldn't open the photo" }
             val started = System.nanoTime()
             val faces = PhotoFaces.find(this, photo)
-            Log.i(TAG, "${faces.size} faces in ${(System.nanoTime() - started) / 1_000_000} ms")
+            Log.i(TAG, "$name: ${faces.size} faces in ${(System.nanoTime() - started) / 1_000_000} ms")
             for (f in faces) Log.i(TAG, "eyes ${f.scale.toInt()} px, nose ${f.nose.y}, mouth ${f.mouth.y} open ${f.mouthOpen}, chin ${f.chin}, half ${f.halfWidth}")
-            for (filter in PhotoCatalog.all) save(PhotoRender.apply(listOf(filter to Strength.NORMAL), photo, faces), "photo-${filter.id}")
+            for (filter in PhotoCatalog.all) save(PhotoRender.apply(listOf(filter to Strength.NORMAL), photo, faces), "$name-${filter.id}")
             val pile = listOf("cool", "bighead", "royal").map { PhotoCatalog.filter(it) to 1f }
-            save(PhotoRender.apply(pile, photo, faces), "stack-photo")
+            save(PhotoRender.apply(pile, photo, faces), "$name-stack")
         }
     }
 

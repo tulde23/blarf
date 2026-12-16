@@ -17,7 +17,7 @@ The value is that it does this privately: most face-filter apps come with ads, a
 No login, setup or sample files are needed.
 - Open Blarf and allow camera access (front TrueDepth camera, Face ID iPhones).
 - Swipe the carousel above the shutter to change filters. Many react to your face: open your mouth, raise your eyebrows, puff your cheeks or blink.
-- Tap Add to keep a filter on while choosing another (up to four). The funhouse filters (Big Nose, Big Ears and so on) have a Small–Big slider.
+- Tap Add to keep a filter on while choosing another (up to four). The funhouse filters (Big Nose, Big Ears and so on), Unibrow and Beard have a size slider.
 - Hold the shutter to record a video of up to a minute. The first time, Blarf asks for the microphone, which is used only while a video records. Declining just makes the video silent.
 - Tap the shutter to take a photo, then Save (asks to add to Photos) or Share (system share sheet).
 - The photo button left of the shutter opens the system photo picker to put filters on an existing photo. It uses PHPicker, so Blarf only receives the chosen photo and needs no library permission.

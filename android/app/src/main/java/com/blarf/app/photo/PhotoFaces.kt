@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Matrix
 import android.graphics.PointF
+import android.util.Log
 import com.blarf.app.camera.FaceTracker
 import com.google.mediapipe.framework.image.BitmapImageBuilder
 import com.google.mediapipe.tasks.core.BaseOptions
@@ -15,7 +16,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * One face found in a still photo.
+ * One face found in a still photo: a person's, or a pet's (see [PhotoPets]).
  *
  * Photo filters draw in "face units": the origin halfway between the eyes, x toward the picture's
  * right-hand eye, y down the face, and 1 unit = the distance between the eyes. So a prop drawn at
@@ -50,6 +51,15 @@ class PhotoFace(
             postTranslate(origin.x, origin.y)
         }
 
+    /** Whether the other one is the same face, found again. */
+    fun sameFace(other: PhotoFace) = hypot(origin.x - other.origin.x, origin.y - other.origin.y) < max(scale, other.scale)
+
+    /** The same face once its photo, this big, has been turned the other way up. */
+    fun turnedOver(width: Int, height: Int) = PhotoFace(
+        PointF(width - origin.x, height - origin.y), angle + Math.PI.toFloat(), scale,
+        leftEye, rightEye, nose, mouth, mouthWidth, mouthOpen, chin, headTop, halfWidth,
+    )
+
     fun onImage(p: PointF): PointF {
         val at = floatArrayOf(p.x, p.y)
         transform.mapPoints(at)
@@ -58,8 +68,20 @@ class PhotoFace(
 }
 
 object PhotoFaces {
-    /** Every face in an upright photo, biggest first. Slow: call it off the main thread. */
+    /** Every person's and pet's face in an upright photo, biggest first. Slow: call it off the main thread. */
     fun find(context: Context, photo: Bitmap): List<PhotoFace> {
+        val pets = try {
+            PhotoPets.find(context, photo)
+        } catch (e: RuntimeException) {
+            Log.e("Blarf", "Couldn't look for pets", e)
+            emptyList()
+        }
+        // A furry face can pass for a person's too; what finds pets knows better.
+        val people = people(context, photo).filter { person -> pets.none { it.sameFace(person) } }
+        return (people + pets).sortedByDescending { it.scale }
+    }
+
+    private fun people(context: Context, photo: Bitmap): List<PhotoFace> {
         val options = FaceLandmarker.FaceLandmarkerOptions.builder()
             .setBaseOptions(BaseOptions.builder().setModelAssetPath(FaceTracker.MODEL).build())
             .setRunningMode(RunningMode.IMAGE)
@@ -74,12 +96,11 @@ object PhotoFaces {
                 val part = Bitmap.createBitmap(photo, x, y, w, h).copy(Bitmap.Config.ARGB_8888, false)
                 for (marks in landmarker.detect(BitmapImageBuilder(part).build()).faceLandmarks()) {
                     val face = face { i -> PointF(marks[i].x() * w + x, marks[i].y() * h + y) } ?: continue
-                    val seen = found.any { hypot(it.origin.x - face.origin.x, it.origin.y - face.origin.y) < max(it.scale, face.scale) }
-                    if (!seen) found += face
+                    if (found.none { it.sameFace(face) }) found += face
                 }
             }
         }
-        return found.sortedByDescending { it.scale }
+        return found
     }
 
     private fun tiles(width: Int, height: Int): List<IntArray> {

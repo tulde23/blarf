@@ -50,7 +50,7 @@ struct PhotoEditor: View {
                         .padding(18)
                         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
                 case .noFaces:
-                    Text("Couldn't find a face in this one. Try a photo where faces are big and looking at the camera.")
+                    Text("Couldn't find a face in this one. Try a photo where a person, cat or dog is close up and looking at the camera.")
                         .font(.system(.headline, design: .rounded))
                         .multilineTextAlignment(.center)
                         .padding(18)

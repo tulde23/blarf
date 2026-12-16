@@ -113,6 +113,7 @@ private final class FilterDirector: NSObject, ARSCNViewDelegate {
 
     // Touched only on the render thread.
     private var shown: [(filter: FaceFilter, props: SCNNode)] = []
+    private let colors = FaceColors()
 
     func use(_ filters: [FaceFilter]) {
         locked { wanted = filters }
@@ -188,7 +189,11 @@ private final class FilterDirector: NSObject, ARSCNViewDelegate {
 
     func renderer(_ renderer: SCNSceneRenderer, didUpdate node: SCNNode, for anchor: ARAnchor) {
         guard let anchor = anchor as? ARFaceAnchor else { return }
-        dress(node, Face(anchor), renderer: renderer)
+        var face = Face(anchor)
+        colors.look(at: face, in: (renderer as? ARSCNView)?.session.currentFrame)
+        face.skin = colors.skin
+        face.hair = colors.hair
+        dress(node, face, renderer: renderer)
     }
 
     func renderer(_ renderer: SCNSceneRenderer, didRemove node: SCNNode, for anchor: ARAnchor) {

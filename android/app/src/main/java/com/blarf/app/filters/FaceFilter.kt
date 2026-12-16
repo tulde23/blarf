@@ -10,7 +10,14 @@ import com.blarf.app.scene.Node
  *
  * Props are placed in face space (see [Face]). Everything runs on the render thread.
  */
-open class FaceFilter(val id: String, val name: String, val icon: String) {
+open class FaceFilter(
+    val id: String, val name: String, val icon: String,
+    /** Where this filter's size slider starts, 0...1, or null if it has none. */
+    val startingAmount: Float? = null,
+) {
+    /** The slider, 0...1. Set on the main thread, read on the render thread. */
+    @Volatile var amount = startingAmount ?: 0f
+
     /** The props for one face. */
     open fun make(): Node = Node()
 

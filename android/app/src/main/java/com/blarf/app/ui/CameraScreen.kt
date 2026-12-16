@@ -75,7 +75,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.blarf.app.R
 import com.blarf.app.camera.FaceCamera
 import com.blarf.app.filters.FilterCatalog
-import com.blarf.app.filters.WarpFilter
 import com.blarf.app.photo.PhotoFiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -196,11 +195,11 @@ fun CameraScreen(started: Boolean) {
                 )
             }
             if (!recording) {
-                val warp = FilterCatalog.filter(selected) as? WarpFilter
-                if (warp != null && hasCamera) {
-                    SillySlider(amounts[warp.id] ?: warp.amount, Modifier.padding(horizontal = 24.dp)) {
-                        amounts[warp.id] = it
-                        warp.amount = it
+                val sized = FilterCatalog.filter(selected).takeIf { it.startingAmount != null }
+                if (sized != null && hasCamera) {
+                    SillySlider(amounts[sized.id] ?: sized.amount, Modifier.padding(horizontal = 24.dp)) {
+                        amounts[sized.id] = it
+                        sized.amount = it
                     }
                 }
                 FilterPicker(FilterCatalog.choices, selected, kept, { kept = it }) { id ->

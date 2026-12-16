@@ -69,10 +69,11 @@ struct ContentView: View {
                         .padding(.horizontal)
                 }
                 if !recording {
-                    if let warp = FilterCatalog.filter(id: selected) as? WarpFilter {
-                        SillySlider(amount: Binding { amounts[warp.id] ?? Strength.normal } set: {
-                            amounts[warp.id] = $0
-                            warp.amount = $0
+                    let sized = FilterCatalog.filter(id: selected)
+                    if let start = sized.startingAmount {
+                        SillySlider(amount: Binding { amounts[sized.id] ?? start } set: {
+                            amounts[sized.id] = $0
+                            sized.amount = $0
                         })
                     }
                     FilterPicker(items: FilterCatalog.choices, selected: $selected, kept: $kept)
@@ -248,9 +249,9 @@ struct ContentView: View {
             selected = last
             kept = StandIn.wearing.dropLast()
         }
-        if let amount = StandIn.amount, let warp = FilterCatalog.filter(id: selected) as? WarpFilter {
+        if let amount = StandIn.amount {
             amounts[selected] = amount
-            warp.amount = amount
+            FilterCatalog.filter(id: selected).amount = amount
         }
         Task {
             try? await Task.sleep(for: .seconds(5))  // after the splash
@@ -285,7 +286,7 @@ struct ContentView: View {
         }
     }
 
-    /// Every filter, the warps at both ends of the slider, and some piles, as pictures in "out" in
+    /// Every filter (or just BLARF_ONLY="bald,beard"), the ones with a slider at both ends, and some piles, as pictures in "out" in
     /// the stand-in's folder. Then quits.
     private func photographEverything() async {
         let out = URL(fileURLWithPath: ProcessInfo.processInfo.environment["BLARF_STAND_IN"] ?? "/tmp").appendingPathComponent("out")
@@ -296,15 +297,17 @@ struct ContentView: View {
             try? await Task.sleep(for: .milliseconds(1500))
             try? camera.snapshot().jpegData(compressionQuality: 0.9)?.write(to: out.appendingPathComponent("\(name).jpg"))
         }
-        for filter in FilterCatalog.all {
+        let only = ProcessInfo.processInfo.environment["BLARF_ONLY"]?.split(separator: ",").map(String.init)
+        for filter in FilterCatalog.all where only?.contains(filter.id) ?? true {
             await shoot([filter.id], as: filter.id)
-            guard let warp = filter as? WarpFilter else { continue }
-            warp.amount = 0
+            guard let start = filter.startingAmount else { continue }
+            filter.amount = 0
             await shoot([filter.id], as: "\(filter.id)-least")
-            warp.amount = 1
+            filter.amount = 1
             await shoot([filter.id], as: "\(filter.id)-most")
-            warp.amount = Strength.normal
+            filter.amount = start
         }
+        if only != nil { exit(0) }
         await shoot(["googly", "fancy", "bigmouth", "bunny"], as: "pile1")
         await shoot(["robot", "hearts", "royal", "bighead"], as: "pile2")
         exit(0)

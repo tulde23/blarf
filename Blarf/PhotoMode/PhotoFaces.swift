@@ -3,7 +3,7 @@ import CoreML
 import UIKit
 import Vision
 
-/// One face found in a still photo, by Apple's Vision framework, on the phone.
+/// One face found in a still photo, by Apple's Vision framework, on the phone. Pets too: see PhotoPets.
 ///
 /// Photo filters draw in "face units": the origin halfway between the eyes, x toward the
 /// picture's right-hand eye, y down the face, and 1 unit = the distance between the eyes. So a
@@ -36,14 +36,25 @@ struct PhotoFace {
     }
 
     func image(_ point: CGPoint) -> CGPoint { point.applying(transform) }
+
+    /// Whether the other one is the same face, found again.
+    func isSameFace(as other: PhotoFace) -> Bool {
+        hypot(origin.x - other.origin.x, origin.y - other.origin.y) < max(scale, other.scale)
+    }
 }
 
 enum PhotoFaces {
-    /// Every face in an upright image (orientation .up), biggest first.
+    /// Every person's and pet's face in an upright image (orientation .up), biggest first.
     static func find(in image: CGImage) throws -> [PhotoFace] {
-        let request = VNDetectFaceLandmarksRequest()
+        let pets = (try? PhotoPets.find(in: image)) ?? []
+        // A furry face can pass for a person's too; what finds pets knows better.
+        let people = try people(in: image).filter { person in !pets.contains { $0.isSameFace(as: person) } }
+        return (people + pets).sorted { $0.scale > $1.scale }
+    }
+
+    /// The simulator has no Neural Engine ("Could not create inference context"): use the CPU.
+    static func useCPUInSimulator(_ request: VNRequest) {
         #if targetEnvironment(simulator)
-        // The simulator has no Neural Engine ("Could not create inference context"): use the CPU.
         if let cpu = MLComputeDevice.allComputeDevices.first(where: { device in
             if case .cpu = device { return true } else { return false }
         }) {
@@ -52,11 +63,14 @@ enum PhotoFaces {
             }
         }
         #endif
+    }
+
+    private static func people(in image: CGImage) throws -> [PhotoFace] {
+        let request = VNDetectFaceLandmarksRequest()
+        useCPUInSimulator(request)
         try VNImageRequestHandler(cgImage: image, orientation: .up).perform([request])
         let size = CGSize(width: image.width, height: image.height)
-        return (request.results ?? [])
-            .compactMap { face(from: $0, in: size) }
-            .sorted { $0.scale > $1.scale }
+        return (request.results ?? []).compactMap { face(from: $0, in: size) }
     }
 
     private static func face(from observation: VNFaceObservation, in size: CGSize) -> PhotoFace? {

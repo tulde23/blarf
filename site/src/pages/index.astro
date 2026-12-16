@@ -18,6 +18,14 @@ const filters = [
   { emoji: '🤯', name: 'Big Head', text: 'A wobbly bobblehead.', how: 'Puff your cheeks: inflate' },
   { emoji: '👄', name: 'Big Mouth', text: 'A normal face… until you open wide.', how: 'Open wide: GIANT mouth' },
   { emoji: '🫠', name: 'Squishy', text: 'Your face is putty: pull your nose, stretch your cheeks.', how: 'Drag your face on the screen' },
+  { emoji: '🥚', name: 'Baldy', text: 'No hair. None. Just a big shiny head.', how: 'Raise your eyebrows: gleam' },
+  { emoji: '🕺', name: 'Afro', text: 'Great big curls with a comb stuck in them.', how: 'Open your mouth: BIGGER' },
+  { emoji: '🤘', name: 'Mohawk', text: 'A shaved head and a row of neon spikes.', how: 'Raise your eyebrows: taller' },
+  { emoji: '🎀', name: 'Pigtails', text: 'Red braids with blue bows.', how: 'Open your mouth: up they fly' },
+  { emoji: '🥣', name: 'Bowl Cut', text: 'A haircut done with a mixing bowl.', how: 'Raise your eyebrows: lift the lid' },
+  { emoji: '👸', name: 'Long Locks', text: 'Golden fairy-tale hair, way past your shoulders.', how: 'Smile: flowers' },
+  { emoji: '🐛', name: 'Unibrow', text: 'Two eyebrows. Then one. Then one ENORMOUS one.', how: 'Raise it: it wriggles' },
+  { emoji: '🧔', name: 'Beard', text: 'From a bit scruffy to down to your belly.', how: 'Talk: it wags' },
   { emoji: '🐰', name: 'Bunny', text: 'Tall ears, whiskers and buck teeth. One ear flops.', how: 'Raise your eyebrows' },
   { emoji: '🐱', name: 'Kitty', text: 'Pointy ears, pink nose, twitchy whiskers.', how: 'Frown: ears go flat' },
   { emoji: '🐷', name: 'Piggy', text: 'A big pink snout and floppy ears.', how: 'Puff your cheeks' },
@@ -51,9 +59,9 @@ const filters = [
 // More to do with them.
 const tricks = [
   { c: 'orange', h: '🎩 Pile them on', p: 'Googly eyes, a top hat and a giant mouth? Tap Add and wear up to four at once.' },
-  { c: 'purple', h: '🎚️ Big or small', p: 'A slider on every funhouse face: from an enormous nose to barely any nose at all.' },
+  { c: 'purple', h: '🎚️ Big or small', p: 'A slider on every funhouse face, beard and unibrow: from an enormous nose to barely any nose at all.' },
   { c: 'green', h: '🎬 Photos and videos', p: 'Tap the button for a photo. Hold it for a video, with sound.' },
-  { c: 'blue', h: '🖼️ Photos you already have', p: 'Pick one and silly up every face in it, even the whole family at once.' },
+  { c: 'blue', h: '🖼️ Photos you already have', p: 'Pick one and silly up every face in it: the whole family at once, and the cat and dog too.' },
 ];
 
 const stores = [
@@ -70,7 +78,7 @@ const promises = [
 ---
 <Page
   title="Blarf: silly face filters, no ads"
-  description="Blarf is a free app for iPhone and Android with 40 silly face filters: puppy ears, googly eyes, dragon fire, unicorn sparkles and a rainbow you can blarf. No ads, no accounts, no tracking. Nothing leaves your phone."
+  description="Blarf is a free app for iPhone and Android with 48 silly face filters: puppy ears, googly eyes, dragon fire, unicorn sparkles and a rainbow you can blarf. No ads, no accounts, no tracking. Nothing leaves your phone."
 >
   <div class="hero">
     <h1 class="wordmark" aria-label="Blarf">
@@ -105,7 +113,7 @@ const promises = [
 
     <p class="tagline">Silly face filters. Free, for real.</p>
     <p class="lede">
-      40 silly faces: puppy ears, googly eyes, dragon fire, unicorn sparkles, and a rainbow that pours out when you open your mouth.
+      48 silly faces: puppy ears, googly eyes, dragon fire, unicorn sparkles, and a rainbow that pours out when you open your mouth.
       No ads, no accounts, no tracking, and nothing ever leaves your phone.
     </p>
     <div class="badges">

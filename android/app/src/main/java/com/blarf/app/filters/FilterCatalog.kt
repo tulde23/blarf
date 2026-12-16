@@ -13,6 +13,7 @@ object FilterCatalog {
         WarpFilter.all +
         listOf(
             squishy,
+            BaldFilter(), AfroFilter(), MohawkFilter(), PigtailsFilter(), BowlCutFilter(), LongLocksFilter(), UnibrowFilter(), BeardFilter(),
             BunnyFilter(), KittyFilter(), PiggyFilter(), FroggyFilter(), AlienFilter(), AstronautFilter(),
             HeartShadesFilter(), ClownFilter(), FancyFilter(), PirateFilter(), RoyalFilter(), HeroFilter(), WizardFilter(),
             UnicornFilter(), DevilFilter(), AngelFilter(), DragonFilter(), SteamyFilter(), BooFilter(), FishyFilter(),
