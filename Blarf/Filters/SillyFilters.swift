@@ -31,7 +31,7 @@ final class BubblegumFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         let blowing = max(face.pucker, face.puff) > 0.35
 
         if restFrames > 0 {
@@ -63,19 +63,21 @@ final class BubblegumFilter: FaceFilter {
     }
 }
 
-/// Pixel sunglasses that wait above your head; raise your eyebrows and they drop into place.
-/// Raise them again and the shades fly back up.
+/// Pixel sunglasses that drop out of the air onto your eyes. Raise your eyebrows and they fly up
+/// above your head; raise them again and they drop back down.
 final class CoolFilter: FaceFilter {
     init() { super.init(id: "cool", name: "Cool", icon: "😎") }
 
     // Render thread only.
-    private var on = false
+    private var on = true
     private var armed = true          // eyebrows came back down since the last switch
     private var drop: Float = 0       // 0 up above the head, 1 on the eyes
 
     private let parked: Float = 0.16
 
     override func makeNode(device: MTLDevice) -> SCNNode {
+        on = true
+        drop = 0
         let root = SCNNode()
         let shades = Emoji.sticker(image: Self.pixelShades, width: 0.14, at: SCNVector3(0, parked, 0.08))
         shades.name = "shades"
@@ -83,7 +85,7 @@ final class CoolFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         if armed, face.browsUp > 0.5 {
             on.toggle()
             armed = false
@@ -156,7 +158,7 @@ final class SteamyFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         let mad = min(1, max(face.browsDown, face.puff) * 1.3)
         node.child("red")?.geometry?.firstMaterial?.transparency = CGFloat(mad * 0.5)
         for (name, side) in [("browL", Float(-1)), ("browR", 1)] {
@@ -205,7 +207,7 @@ final class BooFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         let s = max(0.001, min(1, (face.mouthOpen - 0.25) * 2.2))
         node.child("boo")?.scale = SCNVector3(s, s, s)
     }
@@ -226,7 +228,7 @@ final class HeroFilter: FaceFilter {
             shape.append(UIBezierPath(ovalIn: CGRect(x: -0.015, y: -0.009, width: 0.03, height: 0.018)))
             shape.usesEvenOddFillRule = true
             let half = Parts.node(SCNShape(path: shape, extrusionDepth: 0.003), red,
-                                  at: SCNVector3(side * 0.032, FaceSpot.eyeLine, 0.066))
+                                  at: SCNVector3(side * 0.032, FaceSpot.eyeLine, 0.054))
             half.eulerAngles.y = side * 0.38
             root.addChildNode(half)
         }
@@ -241,7 +243,7 @@ final class HeroFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         node.child("pow")?.emit(face.mouthOpen > 0.4 ? 5 : 0)
     }
 }

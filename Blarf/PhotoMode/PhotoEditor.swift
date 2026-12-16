@@ -11,8 +11,20 @@ struct PhotoEditor: View {
     @State private var faces: [PhotoFace] = []
     @State private var phase = Phase.finding
     @State private var selected = "bignose"
+    @State private var kept: [String] = []
+    @State private var amounts: [String: Double] = [:]  // each warp's slider
     @State private var result: UIImage?
     @State private var finished: Finished?
+
+    /// The filters to draw, each with its slider.
+    private var wearing: [Worn] {
+        (kept.filter { $0 != selected } + [selected]).map { Worn(id: $0, amount: amounts[$0] ?? Strength.normal) }
+    }
+
+    private struct Worn: Equatable {
+        let id: String
+        let amount: Double
+    }
 
     private enum Phase { case finding, ready, noFaces }
 
@@ -50,7 +62,11 @@ struct PhotoEditor: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            FilterPicker(items: PhotoCatalog.choices, selected: $selected)
+            if phase == .ready, PhotoCatalog.filter(id: selected).isWarp {
+                SillySlider(amount: Binding { amounts[selected] ?? Strength.normal } set: { amounts[selected] = $0 })
+            }
+
+            FilterPicker(items: PhotoCatalog.choices, selected: $selected, kept: $kept)
                 .disabled(phase != .ready)
                 .opacity(phase == .ready ? 1 : 0.4)
 
@@ -72,10 +88,15 @@ struct PhotoEditor: View {
         .background(Self.night.ignoresSafeArea())
         .foregroundStyle(.white)
         .preferredColorScheme(.dark)
-        .task { await findFaces() }
-        .onChange(of: selected) { _, _ in Task { await render() } }
+        .task {
+            #if DEBUG
+            if let id = ProcessInfo.processInfo.environment["BLARF_PHOTO_WEAR"] { selected = id }
+            #endif
+            await findFaces()
+        }
+        .task(id: Drawing(wearing: wearing, ready: phase == .ready)) { await render() }
         .fullScreenCover(item: $finished) { done in
-            PhotoPreview(image: done.image, againTitle: "Back") { finished = nil }
+            PhotoPreview(taken: .photo(done.image), againTitle: "Back") { finished = nil }
         }
     }
 
@@ -101,6 +122,9 @@ struct PhotoEditor: View {
         let source = source
         let found: (CGImage, [PhotoFace])? = await Task.detached(priority: .userInitiated) {
             guard let image = source.uprightCGImage() else { return nil }
+            #if DEBUG
+            if let brought = PhotoTest.broughtFaces { return (image, brought) }
+            #endif
             return (image, (try? PhotoFaces.find(in: image)) ?? [])
         }.value
         guard let found, !found.1.isEmpty else {
@@ -110,18 +134,24 @@ struct PhotoEditor: View {
         upright = found.0
         faces = found.1
         phase = .ready
-        await render()
+    }
+
+    /// A change to any of this redraws the photo.
+    private struct Drawing: Equatable {
+        let wearing: [Worn]
+        let ready: Bool
     }
 
     private func render() async {
-        guard let upright, !faces.isEmpty else { return }
-        let filter = PhotoCatalog.filter(id: selected)
+        guard phase == .ready, let upright else { return }
+        // Dragging the slider asks again and again; a newer ask cancels this one while it waits.
+        try? await Task.sleep(for: .milliseconds(15))
+        guard !Task.isCancelled else { return }
         let faces = faces
-        let wanted = selected
+        let filters = wearing.map { (filter: PhotoCatalog.filter(id: $0.id), amount: $0.amount) }
         let image = await Task.detached(priority: .userInitiated) {
-            PhotoRender.apply(filter, to: upright, faces: faces)
+            PhotoRender.apply(filters, to: upright, faces: faces)
         }.value
-        // A newer pick may have come in while this one was drawing.
-        if wanted == selected { result = image }
+        if !Task.isCancelled { result = image }
     }
 }

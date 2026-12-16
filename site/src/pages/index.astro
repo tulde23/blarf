@@ -10,9 +10,10 @@ const filters = [
   { emoji: '🌈', name: 'Blarf', text: 'The one the app is named after.', how: 'Open wide. Rainbow.' },
   { emoji: '👀', name: 'Googly', text: 'Giant googly eyes that slosh around.', how: 'Shake your head' },
   { emoji: '🫧', name: 'Bubblegum', text: 'A pink bubble that grows and grows… then POPS.', how: 'Pucker or puff to blow' },
-  { emoji: '😎', name: 'Cool', text: 'Pixel shades waiting above your head.', how: 'Raise your eyebrows: they drop' },
+  { emoji: '😎', name: 'Cool', text: 'Pixel shades that drop onto your face.', how: 'Raise your eyebrows: up they fly' },
   { emoji: '👃', name: 'Big Nose', text: 'A funhouse mirror: huge nose, teeny eyes.', how: 'Open your mouth: it grows' },
   { emoji: '🥺', name: 'Big Eyes', text: 'Giant eyes and a tiny mouth.', how: 'Raise your eyebrows: bigger!' },
+  { emoji: '👂', name: 'Big Ears', text: 'Elephant ears. Or teeny tiny ones.', how: 'Open your mouth: flap' },
   { emoji: '🤏', name: 'Pinchy', text: 'Your whole face, squished into the middle.', how: 'Pucker: squish harder' },
   { emoji: '🤯', name: 'Big Head', text: 'A wobbly bobblehead.', how: 'Puff your cheeks: inflate' },
   { emoji: '👄', name: 'Big Mouth', text: 'A normal face… until you open wide.', how: 'Open wide: GIANT mouth' },
@@ -47,6 +48,19 @@ const filters = [
   { emoji: '🎅', name: 'Holiday', text: 'A floppy hat and a fluffy beard, in the snow.', how: 'Talk: the beard moves' },
 ];
 
+// More to do with them.
+const tricks = [
+  { c: 'orange', h: '🎩 Pile them on', p: 'Googly eyes, a top hat and a giant mouth? Tap Add and wear up to four at once.' },
+  { c: 'purple', h: '🎚️ Big or small', p: 'A slider on every funhouse face: from an enormous nose to barely any nose at all.' },
+  { c: 'green', h: '🎬 Photos and videos', p: 'Tap the button for a photo. Hold it for a video, with sound.' },
+  { c: 'blue', h: '🖼️ Photos you already have', p: 'Pick one and silly up every face in it, even the whole family at once.' },
+];
+
+const stores = [
+  { link: site.appStore, get: '🍎 Get it for iPhone', soon: '🍎 iPhone: coming soon' },
+  { link: site.googlePlay, get: '🤖 Get it for Android', soon: '🤖 Android: coming soon' },
+];
+
 const promises = [
   { c: 'green', h: 'Free. Really.', p: 'No price, no in-app purchases, no "premium" filters, no subscription waiting after a trial.' },
   { c: 'blue', h: 'No ads', p: 'Not one. Nothing to tap by accident, nothing selling to your kids.' },
@@ -56,7 +70,7 @@ const promises = [
 ---
 <Page
   title="Blarf: silly face filters, no ads"
-  description="Blarf is a free iPhone app with 39 silly face filters: puppy ears, googly eyes, dragon fire, unicorn sparkles and a rainbow you can blarf. No ads, no accounts, no tracking. Nothing leaves your phone."
+  description="Blarf is a free app for iPhone and Android with 40 silly face filters: puppy ears, googly eyes, dragon fire, unicorn sparkles and a rainbow you can blarf. No ads, no accounts, no tracking. Nothing leaves your phone."
 >
   <div class="hero">
     <h1 class="wordmark" aria-label="Blarf">
@@ -91,18 +105,20 @@ const promises = [
 
     <p class="tagline">Silly face filters. Free, for real.</p>
     <p class="lede">
-      39 silly faces: puppy ears, googly eyes, dragon fire, unicorn sparkles, and a rainbow that pours out when you open your mouth.
+      40 silly faces: puppy ears, googly eyes, dragon fire, unicorn sparkles, and a rainbow that pours out when you open your mouth.
       No ads, no accounts, no tracking, and nothing ever leaves your phone.
     </p>
     <div class="badges">
       <span class="badge">🆓 Free</span>
       <span class="badge">🚫 No ads</span>
       <span class="badge">🔒 No data collected</span>
-      <span class="badge">📱 iPhone</span>
+      <span class="badge">📱 iPhone and Android</span>
     </div>
-    {site.appStore
-      ? <a class="cta" href={site.appStore}>Get Blarf on the App Store</a>
-      : <span class="cta soon">Coming soon to the App Store</span>}
+    <div class="ctas">
+      {stores.map((store) => store.link
+        ? <a class="cta" href={store.link}>{store.get}</a>
+        : <span class="cta soon">{store.soon}</span>)}
+    </div>
   </div>
 
   <section aria-labelledby="filters">
@@ -116,6 +132,19 @@ const promises = [
           <p>{f.text}</p>
           <span class="how">{f.how}</span>
         </article>
+      ))}
+    </div>
+  </section>
+
+  <section aria-labelledby="tricks">
+    <h2 id="tricks">Make it sillier</h2>
+    <p class="section-lede">One filter is just the start.</p>
+    <div class="promises">
+      {tricks.map((t) => (
+        <div class={`promise ${t.c}`}>
+          <h3>{t.h}</h3>
+          <p>{t.p}</p>
+        </div>
       ))}
     </div>
   </section>
@@ -138,11 +167,11 @@ const promises = [
       <span class="sticker" aria-hidden="true">🤪</span>
       <h2>Why Blarf exists</h2>
       <p>
-        A kid wanted funny face filters. Every app we found wanted a weekly subscription, showed ads, or
-        asked for far more than a camera needs.
+        My daughter wanted a funny face filter but every app we found wanted a weekly subscription,
+        showed ads, or asked for far more than a camera needs.
       </p>
       <p>
-        So we made one that just does the fun part. Your iPhone already has everything it takes to
+        So I made one that just does the fun part. Your device already has everything it takes to
         track a face, right on the phone, so Blarf doesn't need a server, an account or your data.
       </p>
     </div>

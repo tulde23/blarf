@@ -17,7 +17,7 @@ final class DogFilter: FaceFilter {
                                  at: SCNVector3(side * 0.065, FaceSpot.topOfHead, -0.005))
             ear.scale = SCNVector3(0.55, 1.3, 0.25)
             ear.eulerAngles.z = -side * 0.4  // tip the tops outward
-            ear.addChildNode(Parts.node(SCNSphere(radius: 0.026), pink, at: SCNVector3(0, -0.003, 0.012)))
+            ear.addChildNode(Parts.node(SCNSphere(radius: 0.025), pink, at: SCNVector3(0, -0.003, 0.018)))
             root.addChildNode(ear)
         }
 
@@ -36,7 +36,7 @@ final class DogFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         guard let tongue = node.childNode(withName: "tongue", recursively: false) else { return }
         let open = face.amount(.jawOpen)
         tongue.isHidden = open < 0.2

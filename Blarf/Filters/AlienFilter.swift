@@ -41,7 +41,7 @@ final class AlienFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         let size = 1 + face.amount(.browInnerUp) * 1.2
         node.enumerateChildNodes { child, _ in
             if child.name == "tip" { child.scale = SCNVector3(size, size, size) }

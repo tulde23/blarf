@@ -8,6 +8,7 @@ struct BlarfApp: App {
         #if DEBUG
         PhotoTest.runIfAsked()
         #endif
+        VideoFiles.forget()  // one left from last time
     }
 
     var body: some Scene {

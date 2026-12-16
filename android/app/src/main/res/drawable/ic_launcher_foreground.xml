@@ -1,0 +1,21 @@
+<!-- The Blarf blob, from store/mascot.svg.txt. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.225" android:scaleY="0.225" android:translateX="13.4" android:translateY="17.2">
+        <path android:pathData="M58 150 C 36 82, 104 30, 168 48 C 232 66, 236 150, 204 200 C 172 246, 80 240, 58 150 Z" android:fillColor="#ff7eb6" android:strokeColor="#2a1846" android:strokeWidth="7" />
+        <path android:pathData="M74.0,160.0a14.0,8.0 0,1 0,28.0 0a14.0,8.0 0,1 0,-28.0 0z" android:fillColor="#ff4d6d" android:fillAlpha="0.55" />
+        <path android:pathData="M86.0,102.0a26.0,26.0 0,1 0,52.0 0a26.0,26.0 0,1 0,-52.0 0z" android:fillColor="#ffffff" android:strokeColor="#2a1846" android:strokeWidth="6" />
+        <path android:pathData="M107.0,108.0a11.0,11.0 0,1 0,22.0 0a11.0,11.0 0,1 0,-22.0 0z" android:fillColor="#2a1846" />
+        <path android:pathData="M144.0,96.0a22.0,22.0 0,1 0,44.0 0a22.0,22.0 0,1 0,-44.0 0z" android:fillColor="#ffffff" android:strokeColor="#2a1846" android:strokeWidth="6" />
+        <path android:pathData="M162.0,101.0a9.0,9.0 0,1 0,18.0 0a9.0,9.0 0,1 0,-18.0 0z" android:fillColor="#2a1846" />
+        <path android:pathData="M196 138 C 252 128, 296 170, 312 262" android:strokeColor="#ff4d6d" android:strokeWidth="11" android:strokeLineCap="round" />
+        <path android:pathData="M196 147 C 248 140, 286 178, 302 266" android:strokeColor="#ff8c42" android:strokeWidth="11" android:strokeLineCap="round" />
+        <path android:pathData="M196 156 C 244 152, 276 186, 292 270" android:strokeColor="#ffd23f" android:strokeWidth="11" android:strokeLineCap="round" />
+        <path android:pathData="M196 165 C 240 164, 266 194, 282 274" android:strokeColor="#3ccf91" android:strokeWidth="11" android:strokeLineCap="round" />
+        <path android:pathData="M196 174 C 236 176, 256 202, 272 278" android:strokeColor="#4d9fff" android:strokeWidth="11" android:strokeLineCap="round" />
+        <path android:pathData="M196 183 C 232 188, 246 210, 262 282" android:strokeColor="#9b5de5" android:strokeWidth="11" android:strokeLineCap="round" />
+        <path android:pathData="M311.0,276.0a7.0,7.0 0,1 0,14.0 0a7.0,7.0 0,1 0,-14.0 0z" android:fillColor="#ff4d6d" />
+        <path android:pathData="M244.0,290.0a6.0,6.0 0,1 0,12.0 0a6.0,6.0 0,1 0,-12.0 0z" android:fillColor="#3ccf91" />
+        <path android:pathData="M180.0,160.0a16.0,26.0 0,1 0,32.0 0a16.0,26.0 0,1 0,-32.0 0z" android:fillColor="#2a1846" />
+    </group>
+</vector>

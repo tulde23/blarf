@@ -197,7 +197,7 @@ extension SCNNode {
     }
 }
 
-extension ARFaceAnchor {
+extension Face {
     var mouthOpen: Float { amount(.jawOpen) }
     var smile: Float { (amount(.mouthSmileLeft) + amount(.mouthSmileRight)) / 2 }
     /// Both eyes shut (the less-closed eye decides).
@@ -207,10 +207,4 @@ extension ARFaceAnchor {
     var puff: Float { amount(.cheekPuff) }
     var pucker: Float { amount(.mouthPucker) }
     var sneer: Float { (amount(.noseSneerLeft) + amount(.noseSneerRight)) / 2 }
-
-    /// The middle of an eye, in face space.
-    func eye(left: Bool) -> SCNVector3 {
-        let t = left ? leftEyeTransform : rightEyeTransform
-        return SCNVector3(t.columns.3.x, t.columns.3.y, t.columns.3.z)
-    }
 }

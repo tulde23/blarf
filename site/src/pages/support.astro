@@ -5,19 +5,20 @@ import { site } from '../site';
 ---
 <Page
   title="Support · Blarf"
-  description="Help with Blarf: which iPhones work, camera and Photos permissions, and how to get in touch."
+  description="Help with Blarf: which phones work, camera and Photos permissions, and how to get in touch."
 >
   <article class="doc">
     <h1>Support</h1>
     <p class="updated">Stuck? Here are the usual fixes. If none of them help, write to us.</p>
 
     <details open>
-      <summary>Which iPhones does Blarf work on?</summary>
+      <summary>Which phones does Blarf work on?</summary>
       <p>
         Any iPhone with Face ID (iPhone X or newer) running iOS 17 or later. Blarf uses the front
         camera that Face ID uses to follow your face in 3D, so iPhones with a Home button can't run the
         filters.
       </p>
+      <p>The Android version, which is on its way, works on Android 10 or later.</p>
     </details>
 
     <details>
@@ -37,6 +38,22 @@ import { site } from '../site';
         <li>Open <strong>Settings</strong> › <strong>Blarf</strong> › <strong>Photos</strong>.</li>
         <li>Choose <strong>Add Photos Only</strong> (or Full Access).</li>
       </ol>
+    </details>
+
+    <details>
+      <summary>How do I make a video?</summary>
+      <p>
+        Hold down the big round button, and let go when you're done. Videos can be up to a minute long. If
+        yours have no sound, turn on the microphone for Blarf in your phone's Settings.
+      </p>
+    </details>
+
+    <details>
+      <summary>How do I wear more than one filter?</summary>
+      <p>
+        Tap <strong>+ Add</strong> next to a filter's name to keep it on, then pick another. You can wear
+        four at once. Tap a filter's little bubble to take it off.
+      </p>
     </details>
 
     <details>
@@ -60,7 +77,7 @@ import { site } from '../site';
 
     <h2>Contact</h2>
     <p>
-      Email <a href={`mailto:${site.email}`}>{site.email}</a>. Tell us which iPhone you have and what
+      Email <a href={`mailto:${site.email}`}>{site.email}</a>. Tell us which phone you have and what
       happened, and we'll get back to you.
     </p>
     <p>Blarf collects no data, so we can't see anything about your device unless you tell us.</p>

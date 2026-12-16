@@ -68,7 +68,7 @@ final class ReindeerFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         let pulse = Float(0.5 + 0.5 * sin(CACurrentMediaTime() * 4))
         node.child("nose")?.geometry?.firstMaterial?.emission.intensity = CGFloat(0.2 + pulse * 0.5 + face.mouthOpen)
     }
@@ -114,7 +114,7 @@ final class HolidayFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         node.child("beard")?.position.y = -face.mouthOpen * 0.02
     }
 }

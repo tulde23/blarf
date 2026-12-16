@@ -3,11 +3,14 @@ using namespace metal;
 #include <SceneKit/scn_metal>  // after the namespace: its types are unqualified
 
 // The funhouse-mirror pass for WarpFilter (Blarf/Filters/WarpFilters.swift): after SceneKit has
-// drawn the frame (camera picture and props), this redraws it with up to four round spots bulged
-// out or pinched in. Each spot is a float4:
+// drawn the frame (camera picture and props), this redraws it with round spots bulged out or
+// pinched in, from up to four filters of up to four spots each (ScreenBend.swift). Each spot is a float4:
 //   xy  its centre on screen, 0...1 from the top-left corner
 //   z   its radius, as a fraction of the screen's height (0 turns the spot off)
 //   w   strength: above 0 bulges (magnifies, up to about 0.9), below 0 pinches
+
+// SceneKit hands a technique's symbols to a shader only as members of a struct called "symbols";
+// as separate arguments they all arrive as zero.
 
 struct WarpVertexIn {
     float4 position [[attribute(SCNVertexSemanticPosition)]];
@@ -39,19 +42,47 @@ static float2 warp_spot(float2 uv, float4 spot, float aspect) {
     return spot.xy + d;
 }
 
+struct WarpSymbols {
+    float4 spot0;
+    float4 spot1;
+    float4 spot2;
+    float4 spot3;
+    float4 spot4;
+    float4 spot5;
+    float4 spot6;
+    float4 spot7;
+    float4 spot8;
+    float4 spot9;
+    float4 spot10;
+    float4 spot11;
+    float4 spot12;
+    float4 spot13;
+    float4 spot14;
+    float4 spot15;
+    float aspect;
+};
+
 fragment half4 blarf_warp_fragment(WarpVertexOut in [[stage_in]],
                                    texture2d<float, access::sample> colorSampler [[texture(0)]],
-                                   constant float4 &spot0 [[buffer(0)]],
-                                   constant float4 &spot1 [[buffer(1)]],
-                                   constant float4 &spot2 [[buffer(2)]],
-                                   constant float4 &spot3 [[buffer(3)]],
-                                   constant float &aspect [[buffer(4)]]) {
+                                   constant WarpSymbols &symbols [[buffer(0)]]) {
     constexpr sampler s(coord::normalized, address::clamp_to_edge, filter::linear);
     float2 uv = in.uv;
-    uv = warp_spot(uv, spot0, aspect);
-    uv = warp_spot(uv, spot1, aspect);
-    uv = warp_spot(uv, spot2, aspect);
-    uv = warp_spot(uv, spot3, aspect);
+    uv = warp_spot(uv, symbols.spot0, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot1, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot2, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot3, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot4, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot5, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot6, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot7, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot8, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot9, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot10, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot11, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot12, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot13, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot14, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot15, symbols.aspect);
     return half4(colorSampler.sample(s, uv));
 }
 
@@ -72,46 +103,50 @@ static float2 squish_step(float2 uv, float4 at, float4 move, float aspect) {
     return uv - move.xy * (w * w);
 }
 
+struct SquishSymbols {
+    float4 at0;
+    float4 move0;
+    float4 at1;
+    float4 move1;
+    float4 at2;
+    float4 move2;
+    float4 at3;
+    float4 move3;
+    float4 at4;
+    float4 move4;
+    float4 at5;
+    float4 move5;
+    float4 at6;
+    float4 move6;
+    float4 at7;
+    float4 move7;
+    float4 at8;
+    float4 move8;
+    float4 at9;
+    float4 move9;
+    float4 at10;
+    float4 move10;
+    float4 at11;
+    float4 move11;
+    float aspect;
+};
+
 fragment half4 blarf_squish_fragment(WarpVertexOut in [[stage_in]],
-                                     texture2d<float, access::sample> colorSampler [[texture(0)]],
-                                     constant float4 &at0 [[buffer(0)]],
-                                     constant float4 &move0 [[buffer(1)]],
-                                     constant float4 &at1 [[buffer(2)]],
-                                     constant float4 &move1 [[buffer(3)]],
-                                     constant float4 &at2 [[buffer(4)]],
-                                     constant float4 &move2 [[buffer(5)]],
-                                     constant float4 &at3 [[buffer(6)]],
-                                     constant float4 &move3 [[buffer(7)]],
-                                     constant float4 &at4 [[buffer(8)]],
-                                     constant float4 &move4 [[buffer(9)]],
-                                     constant float4 &at5 [[buffer(10)]],
-                                     constant float4 &move5 [[buffer(11)]],
-                                     constant float4 &at6 [[buffer(12)]],
-                                     constant float4 &move6 [[buffer(13)]],
-                                     constant float4 &at7 [[buffer(14)]],
-                                     constant float4 &move7 [[buffer(15)]],
-                                     constant float4 &at8 [[buffer(16)]],
-                                     constant float4 &move8 [[buffer(17)]],
-                                     constant float4 &at9 [[buffer(18)]],
-                                     constant float4 &move9 [[buffer(19)]],
-                                     constant float4 &at10 [[buffer(20)]],
-                                     constant float4 &move10 [[buffer(21)]],
-                                     constant float4 &at11 [[buffer(22)]],
-                                     constant float4 &move11 [[buffer(23)]],
-                                     constant float &aspect [[buffer(24)]]) {
+                                   texture2d<float, access::sample> colorSampler [[texture(0)]],
+                                   constant SquishSymbols &symbols [[buffer(0)]]) {
     constexpr sampler s(coord::normalized, address::clamp_to_edge, filter::linear);
     float2 uv = in.uv;
-    uv = squish_step(uv, at11, move11, aspect);
-    uv = squish_step(uv, at10, move10, aspect);
-    uv = squish_step(uv, at9, move9, aspect);
-    uv = squish_step(uv, at8, move8, aspect);
-    uv = squish_step(uv, at7, move7, aspect);
-    uv = squish_step(uv, at6, move6, aspect);
-    uv = squish_step(uv, at5, move5, aspect);
-    uv = squish_step(uv, at4, move4, aspect);
-    uv = squish_step(uv, at3, move3, aspect);
-    uv = squish_step(uv, at2, move2, aspect);
-    uv = squish_step(uv, at1, move1, aspect);
-    uv = squish_step(uv, at0, move0, aspect);
+    uv = squish_step(uv, symbols.at11, symbols.move11, symbols.aspect);
+    uv = squish_step(uv, symbols.at10, symbols.move10, symbols.aspect);
+    uv = squish_step(uv, symbols.at9, symbols.move9, symbols.aspect);
+    uv = squish_step(uv, symbols.at8, symbols.move8, symbols.aspect);
+    uv = squish_step(uv, symbols.at7, symbols.move7, symbols.aspect);
+    uv = squish_step(uv, symbols.at6, symbols.move6, symbols.aspect);
+    uv = squish_step(uv, symbols.at5, symbols.move5, symbols.aspect);
+    uv = squish_step(uv, symbols.at4, symbols.move4, symbols.aspect);
+    uv = squish_step(uv, symbols.at3, symbols.move3, symbols.aspect);
+    uv = squish_step(uv, symbols.at2, symbols.move2, symbols.aspect);
+    uv = squish_step(uv, symbols.at1, symbols.move1, symbols.aspect);
+    uv = squish_step(uv, symbols.at0, symbols.move0, symbols.aspect);
     return half4(colorSampler.sample(s, uv));
 }

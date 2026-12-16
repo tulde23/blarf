@@ -10,30 +10,51 @@ struct FilterChoice: Identifiable, Hashable {
 /// The filters along the bottom, as a carousel: whichever filter sits in the middle, right above
 /// the shutter, is the one on your face. Swipe to change it (it snaps, with a tick for each
 /// filter), or tap one to bring it to the middle. Its name shows above the row.
+///
+/// Add keeps the filter on while you swipe to more. The kept ones wait above as small bubbles;
+/// tap a bubble to take it off.
 struct FilterPicker: View {
     let items: [FilterChoice]
     @Binding var selected: String
+    @Binding var kept: [String]
     /// The filter scrolled to the middle; drives `selected`.
     @State private var centered: String?
 
+    /// With the one in the middle that makes four at once.
+    private let mostKept = 3
     private let size: CGFloat = 64
     private let spacing: CGFloat = 14
 
     var body: some View {
         VStack(spacing: 10) {
-            Text(items.first { $0.id == selected }?.name ?? "")
-                .font(.system(.headline, design: .rounded).weight(.bold))
-                .foregroundStyle(.black)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 4)
-                .background(Color.yellow, in: Capsule())
-                .contentTransition(.opacity)
-                .animation(.snappy, value: selected)
-                .accessibilityHidden(true)
+            if !kept.isEmpty { bubbles }
+            HStack(spacing: 8) {
+                Text(items.first { $0.id == selected }?.name ?? "")
+                    .foregroundStyle(.black)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 4)
+                    .background(Color.yellow, in: Capsule())
+                    .contentTransition(.opacity)
+                    .accessibilityHidden(true)
+                if selected != items.first?.id, !kept.contains(selected), kept.count < mostKept {
+                    Button("+ Add") {
+                        withAnimation(.snappy) { kept.append(selected) }
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    }
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 4)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .overlay(Capsule().stroke(Color(hex: 0xFF7EB6), lineWidth: 2))
+                }
+            }
+            .font(.system(.headline, design: .rounded).weight(.bold))
+            .animation(.snappy, value: selected)
 
             GeometryReader { geo in
                 ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(spacing: spacing) {
+                    // Not lazy: a lazy row guesses its widths and can start off-center.
+                    HStack(spacing: spacing) {
                         ForEach(items) { filter in
                             let isCentered = filter.id == selected
                             Button {
@@ -58,6 +79,7 @@ struct FilterPicker: View {
                 // Room either side so the first and last filters can reach the middle.
                 .contentMargins(.horizontal, (geo.size.width - size) / 2, for: .scrollContent)
                 .scrollTargetBehavior(.viewAligned)
+                .scrollClipDisabled()  // room for the middle one's ring
                 .scrollPosition(id: $centered, anchor: .center)
             }
             .frame(height: size * 1.15)
@@ -68,5 +90,48 @@ struct FilterPicker: View {
             selected = id
             UISelectionFeedbackGenerator().selectionChanged()
         }
+    }
+
+    /// The filters kept on.
+    private var bubbles: some View {
+        HStack(spacing: 8) {
+            ForEach(kept.compactMap { id in items.first { $0.id == id } }) { item in
+                Button {
+                    withAnimation(.snappy) { kept.removeAll { $0 == item.id } }
+                } label: {
+                    HStack(spacing: 6) {
+                        Text(item.icon).font(.system(size: 20))
+                        Image(systemName: "xmark").font(.system(size: 12, weight: .bold))
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .overlay(Capsule().stroke(Color(hex: 0xFF7EB6), lineWidth: 2))
+                }
+                .foregroundStyle(.white)
+                .accessibilityLabel("Take off \(item.name)")
+            }
+        }
+    }
+}
+
+/// Smaller to bigger, for the filters that bend the face. The middle is the real face. See Strength.
+struct SillySlider: View {
+    @Binding var amount: Double
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text("Small")
+            Slider(value: $amount)
+                .tint(.yellow)
+                .accessibilityLabel("How big")
+            Text("Big")
+        }
+        .font(.system(.subheadline, design: .rounded).weight(.bold))
+        .foregroundStyle(.white)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
+        .background(.ultraThinMaterial, in: Capsule())
+        .padding(.horizontal, 24)
     }
 }

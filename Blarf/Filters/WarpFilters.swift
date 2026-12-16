@@ -3,7 +3,7 @@ import SceneKit
 
 /// A funhouse-mirror filter: instead of putting props on the face, it bends the picture itself,
 /// bulging some spots out (a giant nose) and pinching others in (tiny eyes). The bending is a
-/// screen pass (Blarf/Camera/Warp.metal); this class tells it, every frame, where the spots are
+/// screen pass (Blarf/Camera/ScreenBend.swift); this class tells it, every frame, where the spots are
 /// on screen and how strong. Subclasses only say which spots, from the face's expressions.
 class WarpFilter: FaceFilter {
     /// One round spot, in face space like a prop.
@@ -15,73 +15,38 @@ class WarpFilter: FaceFilter {
         var strength: Float
     }
 
-    private static let slots = 4
-    private let warp: SCNTechnique?
+    override var isBendy: Bool { true }
 
-    override init(id: String, name: String, icon: String) {
-        warp = Self.makeTechnique()
-        super.init(id: id, name: name, icon: icon)
+    /// The slider, 0...1 (see Strength). Set on the main thread, read on the render thread.
+    var amount: Double {
+        get { lock.lock(); defer { lock.unlock() }; return slider }
+        set { lock.lock(); slider = newValue; lock.unlock() }
     }
-
-    override var technique: SCNTechnique? { warp }
+    private var slider = Strength.normal
+    private let lock = NSLock()
 
     /// The spots for this frame. At most four.
-    func spots(face: ARFaceAnchor) -> [Spot] { [] }
+    func spots(face: Face) -> [Spot] { [] }
 
-    override func updateScreen(face: ARFaceAnchor, node: SCNNode, renderer: SCNSceneRenderer, screen: CGSize) {
-        guard let warp, screen.width > 0, screen.height > 0 else { return }
-        guard face.isTracked else { return faceLost() }
-
-        let spots = spots(face: face)
-        for slot in 0..<Self.slots {
-            var value = SCNVector4Zero
-            if slot < spots.count {
-                let spot = spots[slot]
-                // Where the spot's centre and its edge land on screen.
-                let center = renderer.projectPoint(node.convertPosition(spot.at, to: nil))
-                let edgeAt = SCNVector3(spot.at.x + spot.radius, spot.at.y, spot.at.z)
-                let edge = renderer.projectPoint(node.convertPosition(edgeAt, to: nil))
-                let radius = hypot(CGFloat(edge.x - center.x), CGFloat(edge.y - center.y)) / screen.height
-                value = SCNVector4(Float(CGFloat(center.x) / screen.width), Float(CGFloat(center.y) / screen.height),
-                                   Float(radius), spot.strength)
-            }
-            warp.setValue(NSValue(scnVector4: value), forKey: "spot\(slot)")
-        }
-        warp.setValue(NSNumber(value: Float(screen.width / screen.height)), forKey: "aspect")
+    override func bend(face: Face, node: SCNNode, renderer: SCNSceneRenderer, screen: CGSize) -> Bend? {
+        let amount = amount
+        return .spots(spots(face: face).map { spot in
+            let (size, strength) = Strength.tune(radius: CGFloat(spot.radius), strength: CGFloat(spot.strength), amount: amount)
+            let (x, y, radius) = Self.onScreen(spot.at, radius: Float(size), node: node, renderer: renderer, screen: screen)
+            return SCNVector4(x, y, radius, Float(strength))
+        })
     }
 
-    /// No face: straighten the picture back out.
-    override func faceLost() {
-        for slot in 0..<Self.slots {
-            warp?.setValue(NSValue(scnVector4: SCNVector4Zero), forKey: "spot\(slot)")
-        }
-    }
-
-    private static func makeTechnique() -> SCNTechnique? {
-        var inputs: [String: String] = ["colorSampler": "COLOR", "aspect": "aspect"]
-        var symbols: [String: Any] = ["aspect": ["type": "float"]]
-        for slot in 0..<slots {
-            inputs["spot\(slot)"] = "spot\(slot)"
-            symbols["spot\(slot)"] = ["type": "vec4"]
-        }
-        let technique = SCNTechnique(dictionary: [
-            "passes": [
-                "blarf_warp": [
-                    "draw": "DRAW_QUAD",
-                    "metalVertexShader": "blarf_warp_vertex",
-                    "metalFragmentShader": "blarf_warp_fragment",
-                    "inputs": inputs,
-                    "outputs": ["color": "COLOR"],
-                ],
-            ],
-            "sequence": ["blarf_warp"],
-            "symbols": symbols,
-        ])
-        for slot in 0..<slots {
-            technique?.setValue(NSValue(scnVector4: SCNVector4Zero), forKey: "spot\(slot)")
-        }
-        technique?.setValue(NSNumber(value: Float(0.46)), forKey: "aspect")
-        return technique
+    /// Where a round spot on the face lands on screen: its center (0...1 from the top-left) and its
+    /// radius in screen heights.
+    static func onScreen(_ at: SCNVector3, radius: Float, node: SCNNode, renderer: SCNSceneRenderer, screen: CGSize) -> (Float, Float, Float) {
+        let world = node.convertPosition(at, to: nil)
+        let center = renderer.projectPoint(world)
+        // Measured flat to the screen, so a spot keeps its size when the head turns.
+        let right = renderer.pointOfView?.presentation.simdWorldRight ?? SIMD3(1, 0, 0)
+        let edge = renderer.projectPoint(SCNVector3(SIMD3<Float>(world) + right * radius))
+        let size = hypot(CGFloat(edge.x - center.x), CGFloat(edge.y - center.y)) / screen.height
+        return (center.x / Float(screen.width), center.y / Float(screen.height), Float(size))
     }
 }
 
@@ -89,10 +54,10 @@ class WarpFilter: FaceFilter {
 final class BigNoseFilter: WarpFilter {
     init() { super.init(id: "bignose", name: "Big Nose", icon: "👃") }
 
-    override func spots(face: ARFaceAnchor) -> [Spot] {
-        [Spot(at: FaceSpot.noseTip, radius: 0.045, strength: min(0.85, 0.5 + face.mouthOpen * 0.35)),
-         Spot(at: face.eye(left: true), radius: 0.022, strength: -0.6),
-         Spot(at: face.eye(left: false), radius: 0.022, strength: -0.6)]
+    override func spots(face: Face) -> [Spot] {
+        [Spot(at: FaceSpot.noseTip, radius: 0.06, strength: min(0.9, 0.72 + face.mouthOpen * 0.3)),
+         Spot(at: face.eye(left: true), radius: 0.026, strength: -0.9),
+         Spot(at: face.eye(left: false), radius: 0.026, strength: -0.9)]
     }
 }
 
@@ -100,11 +65,11 @@ final class BigNoseFilter: WarpFilter {
 final class BigEyesFilter: WarpFilter {
     init() { super.init(id: "bigeyes", name: "Big Eyes", icon: "🥺") }
 
-    override func spots(face: ARFaceAnchor) -> [Spot] {
-        let eyes = min(0.85, 0.55 + face.browsUp * 0.3)
-        return [Spot(at: face.eye(left: true), radius: 0.03, strength: eyes),
-                Spot(at: face.eye(left: false), radius: 0.03, strength: eyes),
-                Spot(at: FaceSpot.mouth, radius: 0.035, strength: -0.55)]
+    override func spots(face: Face) -> [Spot] {
+        let eyes = min(0.9, 0.7 + face.browsUp * 0.3)
+        return [Spot(at: face.eye(left: true), radius: 0.036, strength: eyes),
+                Spot(at: face.eye(left: false), radius: 0.036, strength: eyes),
+                Spot(at: FaceSpot.mouth, radius: 0.042, strength: -0.9)]
     }
 }
 
@@ -112,8 +77,8 @@ final class BigEyesFilter: WarpFilter {
 final class PinchyFilter: WarpFilter {
     init() { super.init(id: "pinchy", name: "Pinchy", icon: "🤏") }
 
-    override func spots(face: ARFaceAnchor) -> [Spot] {
-        [Spot(at: SCNVector3(0, 0, 0.06), radius: 0.1, strength: -(0.45 + face.pucker * 0.4))]
+    override func spots(face: Face) -> [Spot] {
+        [Spot(at: SCNVector3(0, 0, 0.06), radius: 0.13, strength: -(0.7 + face.pucker * 0.5))]
     }
 }
 
@@ -121,8 +86,8 @@ final class PinchyFilter: WarpFilter {
 final class BigHeadFilter: WarpFilter {
     init() { super.init(id: "bighead", name: "Big Head", icon: "🤯") }
 
-    override func spots(face: ARFaceAnchor) -> [Spot] {
-        [Spot(at: SCNVector3(0, 0.01, 0.06), radius: 0.11, strength: min(0.85, 0.4 + face.puff * 0.4))]
+    override func spots(face: Face) -> [Spot] {
+        [Spot(at: SCNVector3(0, 0.02, 0.06), radius: 0.14, strength: min(0.85, 0.55 + face.puff * 0.35))]
     }
 }
 
@@ -130,7 +95,30 @@ final class BigHeadFilter: WarpFilter {
 final class BigMouthFilter: WarpFilter {
     init() { super.init(id: "bigmouth", name: "Big Mouth", icon: "👄") }
 
-    override func spots(face: ARFaceAnchor) -> [Spot] {
-        [Spot(at: FaceSpot.mouth, radius: 0.045, strength: min(0.85, 0.1 + face.mouthOpen * 0.8))]
+    override func spots(face: Face) -> [Spot] {
+        [Spot(at: FaceSpot.mouth, radius: 0.06, strength: min(0.9, 0.1 + face.mouthOpen * 1.2))]
+    }
+}
+
+/// Elephant ears. They flap when you open and close your mouth.
+final class BigEarsFilter: WarpFilter {
+    init() { super.init(id: "bigears", name: "Big Ears", icon: "👂") }
+
+    /// Above 0 when the +x ear is turned toward the camera. Render thread only.
+    private var turn: Float = 0
+
+    override func bend(face: Face, node: SCNNode, renderer: SCNSceneRenderer, screen: CGSize) -> Bend? {
+        let camera = renderer.pointOfView?.presentation.simdWorldFront ?? SIMD3(0, 0, -1)
+        turn = -simd_dot(simd_normalize(node.simdConvertVector(SIMD3(1, 0, 0), to: nil)), camera)
+        return super.bend(face: face, node: node, renderer: renderer, screen: screen)
+    }
+
+    override func spots(face: Face) -> [Spot] {
+        [Float(-1), 1].map { side in
+            // An ear the head has turned away isn't there to grow.
+            let seen = max(0, min(1, 1 + side * turn * 4))
+            return Spot(at: SCNVector3(side * 0.086, 0.003, -0.03), radius: 0.05,
+                        strength: min(0.9, 0.7 + face.mouthOpen * 0.2) * seen)
+        }
     }
 }

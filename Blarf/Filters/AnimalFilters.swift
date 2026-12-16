@@ -37,7 +37,7 @@ final class BunnyFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         let perk = min(1, face.browsUp * 2)
         node.child("floppy")?.eulerAngles.z = -0.18 - 1.3 * (1 - perk)
         node.child("teeth")?.isHidden = face.mouthOpen < 0.12 && face.smile < 0.3
@@ -71,7 +71,7 @@ final class KittyFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         let grumpy = face.browsDown
         node.enumerateChildNodes { child, _ in
             if child.name == "ear" { child.eulerAngles.x = -grumpy * 0.9 }
@@ -110,7 +110,7 @@ final class PiggyFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         let s = 1 + face.puff * 0.6 + face.sneer * 0.3
         node.child("snout")?.scale = SCNVector3(s, 1, s)
     }
@@ -157,7 +157,7 @@ final class FroggyFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         let look = face.lookAtPoint
         let length = max(0.001, (look.x * look.x + look.y * look.y).squareRoot())
         let reach = min(length * 4, 1) * 0.008

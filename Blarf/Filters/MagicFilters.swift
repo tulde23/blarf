@@ -39,7 +39,7 @@ final class UnicornFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         node.child("sparkles")?.emit(CGFloat(3 + 50 * face.smile))
     }
 }
@@ -73,7 +73,7 @@ final class DevilFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         let angry = face.browsDown
         tint.transparency = CGFloat(0.2 + angry * 0.45)
         node.enumerateChildNodes { child, _ in
@@ -118,7 +118,7 @@ final class AngelFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         node.child("sparkles")?.emit(CGFloat(2 + 40 * face.smile))
     }
 }
@@ -161,7 +161,7 @@ final class DragonFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         let open = face.mouthOpen
         node.child("fire")?.emit(open > 0.3 ? CGFloat(400 + 800 * open) : 0)
     }

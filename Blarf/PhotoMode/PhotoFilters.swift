@@ -24,43 +24,46 @@ struct PhotoFilter: Identifiable {
         var strength: CGFloat
     }
 
+    var isWarp: Bool { if case .warp = look { true } else { false } }
+
     var choice: FilterChoice { FilterChoice(id: id, name: name, icon: icon) }
 }
 
 enum PhotoRender {
     private static let context = CIContext()
 
-    /// The photo with the filter on every face.
-    static func apply(_ filter: PhotoFilter, to image: CGImage, faces: [PhotoFace]) -> UIImage {
-        switch filter.look {
-        case .none:
-            return UIImage(cgImage: image)
-
-        case .warp(let bumps):
-            let height = CGFloat(image.height)
-            var picture = CIImage(cgImage: image)
-            let extent = picture.extent
+    /// The photo with these filters on every face, each warp with its slider (see Strength).
+    static func apply(_ filters: [(filter: PhotoFilter, amount: Double)], to image: CGImage, faces: [PhotoFace]) -> UIImage {
+        // Faces are bent first, so props go on top of the bent face with their own shapes whole.
+        let height = CGFloat(image.height)
+        var picture = CIImage(cgImage: image)
+        let extent = picture.extent
+        var bent = false
+        for (filter, amount) in filters {
+            guard case .warp(let bumps) = filter.look else { continue }
             for face in faces {
                 for bump in bumps(face) {
                     let at = face.image(bump.at)
+                    let (radius, strength) = Strength.tune(radius: bump.radius, strength: bump.strength, amount: amount)
                     let warp = CIFilter.bumpDistortion()
-                    warp.inputImage = picture
+                    warp.inputImage = picture.clampedToExtent()
                     warp.center = CGPoint(x: at.x, y: height - at.y)  // Core Image's origin is bottom-left
-                    warp.radius = Float(bump.radius * face.scale)
-                    warp.scale = Float(bump.strength)
+                    warp.radius = Float(radius * face.scale)
+                    warp.scale = Float(strength)
                     picture = warp.outputImage?.cropped(to: extent) ?? picture
+                    bent = true
                 }
             }
-            guard let out = context.createCGImage(picture, from: extent) else { return UIImage(cgImage: image) }
-            return UIImage(cgImage: out)
+        }
+        let base = UIImage(cgImage: bent ? context.createCGImage(picture, from: extent) ?? image : image)
 
-        case .props(let draw):
-            let format = UIGraphicsImageRendererFormat()
-            format.scale = 1
-            format.opaque = true
-            let size = CGSize(width: image.width, height: image.height)
-            return UIGraphicsImageRenderer(size: size, format: format).image { ctx in
-                UIImage(cgImage: image).draw(in: CGRect(origin: .zero, size: size))
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        return UIGraphicsImageRenderer(size: extent.size, format: format).image { ctx in
+            base.draw(in: CGRect(origin: .zero, size: extent.size))
+            for (filter, _) in filters {
+                guard case .props(let draw) = filter.look else { continue }
                 for face in faces {
                     ctx.cgContext.saveGState()
                     ctx.cgContext.concatenate(face.transform)
@@ -91,6 +94,13 @@ enum PhotoCatalog {
             [.init(at: f.leftEye, radius: 0.6, strength: 0.9),
              .init(at: f.rightEye, radius: 0.6, strength: 0.9),
              .init(at: f.mouth, radius: 0.65, strength: -0.85)]
+        }),
+        PhotoFilter(id: "bigears", name: "Big Ears", icon: "👂", look: .warp { f in
+            [CGFloat(-1), 1].map { side in
+                // An ear the head has turned away isn't there to grow.
+                let seen = max(0, min(1, 1.4 - side * f.nose.x * 4))
+                return .init(at: CGPoint(x: side * (f.halfWidth + 0.15), y: 0.35), radius: 0.75, strength: 0.75 * seen)
+            }
         }),
         PhotoFilter(id: "pinchy", name: "Pinchy", icon: "🤏", look: .warp { f in
             [.init(at: CGPoint(x: 0, y: 0.6), radius: 2.1, strength: -0.75)]

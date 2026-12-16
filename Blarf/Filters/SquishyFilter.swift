@@ -10,11 +10,10 @@ import SceneKit
 /// back on screen for the squish pass in Camera/Warp.metal.
 final class SquishyFilter: FaceFilter {
     init() {
-        squish = Self.makeTechnique()
         super.init(id: "squishy", name: "Squishy", icon: "🫠")
     }
 
-    override var technique: SCNTechnique? { squish }
+    override var isBendy: Bool { true }
 
     // MARK: Main thread
 
@@ -36,9 +35,7 @@ final class SquishyFilter: FaceFilter {
 
     // MARK: Render thread
 
-    override func updateScreen(face: ARFaceAnchor, node: SCNNode, renderer: SCNSceneRenderer, screen: CGSize) {
-        guard let squish, screen.width > 0, screen.height > 0 else { return }
-
+    override func bend(face: Face, node: SCNNode, renderer: SCNSceneRenderer, screen: CGSize) -> Bend? {
         lock.lock()
         let finger = finger, isNew = fingerIsNew, wipe = resetAsked
         fingerIsNew = false
@@ -67,29 +64,13 @@ final class SquishyFilter: FaceFilter {
             current = nil
         }
 
-        let all = Array((strokes + (current.map { [$0] } ?? [])).suffix(Self.slots))
-        for slot in 0..<Self.slots {
-            var at = SCNVector4Zero, move = SCNVector4Zero
-            if slot < all.count, face.isTracked {
-                let stroke = all[slot]
-                let from = renderer.projectPoint(node.convertPosition(stroke.from, to: nil))
-                let to = renderer.projectPoint(node.convertPosition(stroke.to, to: nil))
-                let edgeAt = SCNVector3(stroke.to.x + Self.radius, stroke.to.y, stroke.to.z)
-                let edge = renderer.projectPoint(node.convertPosition(edgeAt, to: nil))
-                let radius = hypot(CGFloat(edge.x - to.x), CGFloat(edge.y - to.y)) / screen.height
-                at = SCNVector4(Float(CGFloat(to.x) / screen.width), Float(CGFloat(to.y) / screen.height), Float(radius), 1)
-                move = SCNVector4(Float(CGFloat(to.x - from.x) / screen.width), Float(CGFloat(to.y - from.y) / screen.height), 0, 0)
-            }
-            squish.setValue(NSValue(scnVector4: at), forKey: "at\(slot)")
-            squish.setValue(NSValue(scnVector4: move), forKey: "move\(slot)")
-        }
-        squish.setValue(NSNumber(value: Float(screen.width / screen.height)), forKey: "aspect")
-    }
-
-    override func faceLost() {
-        for slot in 0..<Self.slots {
-            squish?.setValue(NSValue(scnVector4: SCNVector4Zero), forKey: "at\(slot)")
-        }
+        guard face.isTracked else { return nil }
+        let all = (strokes + (current.map { [$0] } ?? [])).suffix(Self.slots)
+        return .smears(all.map { stroke in
+            let (x, y, radius) = WarpFilter.onScreen(stroke.to, radius: Self.radius, node: node, renderer: renderer, screen: screen)
+            let (fromX, fromY, _) = WarpFilter.onScreen(stroke.from, radius: 0, node: node, renderer: renderer, screen: screen)
+            return (at: SCNVector4(x, y, radius, 1), move: SCNVector4(x - fromX, y - fromY, 0, 0))
+        })
     }
 
     // MARK: Inside
@@ -101,11 +82,10 @@ final class SquishyFilter: FaceFilter {
     }
 
     /// How many strokes stay on the face; the oldest springs back when there are more.
-    private static let slots = 12
+    private static let slots = ScreenBend.smearSlots
     /// The finger's reach on the face, in meters.
     private static let radius: Float = 0.035
 
-    private let squish: SCNTechnique?
     private let lock = NSLock()
     // Guarded by `lock`.
     private var finger: CGPoint?
@@ -135,35 +115,5 @@ final class SquishyFilter: FaceFilter {
         let t = (0.05 - near.z) / dz
         guard t > 0 else { return nil }
         return SCNVector3(near.x + (far.x - near.x) * t, near.y + (far.y - near.y) * t, 0.05)
-    }
-
-    private static func makeTechnique() -> SCNTechnique? {
-        var inputs: [String: String] = ["colorSampler": "COLOR", "aspect": "aspect"]
-        var symbols: [String: Any] = ["aspect": ["type": "float"]]
-        for slot in 0..<slots {
-            for name in ["at\(slot)", "move\(slot)"] {
-                inputs[name] = name
-                symbols[name] = ["type": "vec4"]
-            }
-        }
-        let technique = SCNTechnique(dictionary: [
-            "passes": [
-                "blarf_squish": [
-                    "draw": "DRAW_QUAD",
-                    "metalVertexShader": "blarf_warp_vertex",
-                    "metalFragmentShader": "blarf_squish_fragment",
-                    "inputs": inputs,
-                    "outputs": ["color": "COLOR"],
-                ],
-            ],
-            "sequence": ["blarf_squish"],
-            "symbols": symbols,
-        ])
-        for slot in 0..<slots {
-            technique?.setValue(NSValue(scnVector4: SCNVector4Zero), forKey: "at\(slot)")
-            technique?.setValue(NSValue(scnVector4: SCNVector4Zero), forKey: "move\(slot)")
-        }
-        technique?.setValue(NSNumber(value: Float(0.46)), forKey: "aspect")
-        return technique
     }
 }

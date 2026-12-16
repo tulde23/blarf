@@ -18,23 +18,19 @@ class FaceFilter: Identifiable {
         self.icon = icon
     }
 
-    /// The props for one face. Any `ARSCNFaceGeometry` in the tree is kept matched to the
+    /// The props for one face. Any `FaceMeshNode` in the tree is kept matched to the
     /// face automatically, so a face mesh or an occluder needs no code in `update`.
     func makeNode(device: MTLDevice) -> SCNNode { SCNNode() }
 
     /// Called every frame the face is updated: drive props from its expressions here.
-    func update(node: SCNNode, face: ARFaceAnchor) {}
+    func update(node: SCNNode, face: Face) {}
 
-    /// A pass drawn over the whole finished picture while this filter is on (WarpFilter's
-    /// funhouse mirror), or nil. Read on the main thread.
-    var technique: SCNTechnique? { nil }
+    /// Whether this filter bends the picture.
+    var isBendy: Bool { false }
 
-    /// Called every frame after `update`, with the renderer and the screen's size in points,
-    /// for filters that need to know where the face is on screen.
-    func updateScreen(face: ARFaceAnchor, node: SCNNode, renderer: SCNSceneRenderer, screen: CGSize) {}
-
-    /// The face has gone from the camera.
-    func faceLost() {}
+    /// How to bend the finished picture (a funhouse mirror). Called every frame after `update`,
+    /// with the renderer and the screen's size in points, to find where the face is on screen.
+    func bend(face: Face, node: SCNNode, renderer: SCNSceneRenderer, screen: CGSize) -> Bend? { nil }
 }
 
 /// Rough landmarks in face-anchor space. Good enough for props; tune by eye on a device.
@@ -45,33 +41,22 @@ enum FaceSpot {
     static let topOfHead: Float = 0.105
 }
 
-extension ARFaceAnchor {
-    /// One expression, 0 (neutral) to 1 (fully), e.g. `.jawOpen`, `.browInnerUp`, `.eyeBlinkLeft`.
-    func amount(_ shape: BlendShapeLocation) -> Float {
-        blendShapes[shape]?.floatValue ?? 0
-    }
-}
-
 /// Building blocks shared by the filters.
 enum Parts {
     /// An invisible copy of the face that hides whatever is behind it (glasses arms, the far
     /// side of a hat), so props look like they wrap around the head instead of floating on it.
     static func occluder(device: MTLDevice) -> SCNNode {
-        let node = SCNNode()
-        guard let mesh = ARSCNFaceGeometry(device: device) else { return node }
-        mesh.firstMaterial?.colorBufferWriteMask = []
-        node.geometry = mesh
+        let hider = SCNMaterial()
+        hider.colorBufferWriteMask = []
+        // Not the forehead above the tracked face: it would hide hats and ears.
+        let node = FaceMeshNode(material: hider, forehead: false)
         node.renderingOrder = -1
         return node
     }
 
     /// The face itself as a mesh with its own material (holes left for the eyes and mouth).
     static func faceMesh(device: MTLDevice, material: SCNMaterial) -> SCNNode {
-        let node = SCNNode()
-        guard let mesh = ARSCNFaceGeometry(device: device) else { return node }
-        mesh.firstMaterial = material
-        node.geometry = mesh
-        return node
+        FaceMeshNode(material: material, forehead: true)
     }
 
     static func material(_ color: UIColor, shiny: Bool = false, glow: UIColor? = nil) -> SCNMaterial {

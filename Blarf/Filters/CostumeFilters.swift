@@ -30,7 +30,7 @@ final class ClownFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         let s = 1 + face.mouthOpen * 0.8
         node.child("nose")?.scale = SCNVector3(s, s, s)
     }
@@ -79,7 +79,7 @@ final class FancyFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         node.child("stache")?.position.y = -0.028 + face.smile * 0.006
         if let monocle = node.child("monocle") {
             let eye = face.eye(left: false)
@@ -97,11 +97,11 @@ final class PirateFilter: FaceFilter {
         root.addChildNode(Parts.occluder(device: device))
 
         let cloth = Parts.textured(Parts.dots(UIColor(red: 0.85, green: 0.1, blue: 0.15, alpha: 1), dot: .white))
-        let bandana = Parts.ball(0.092, cloth, at: SCNVector3(0, 0.062, -0.012))
-        bandana.scale = SCNVector3(1, 0.62, 1)
+        let bandana = Parts.ball(0.092, cloth, at: SCNVector3(0, 0.088, -0.012))
+        bandana.scale = SCNVector3(1, 0.55, 1)
         root.addChildNode(bandana)
         for tilt: Float in [-0.5, 0.4] {
-            let tail = Parts.node(SCNCapsule(capRadius: 0.009, height: 0.05), cloth, at: SCNVector3(-0.07, 0.04, -0.06))
+            let tail = Parts.node(SCNCapsule(capRadius: 0.009, height: 0.05), cloth, at: SCNVector3(-0.07, 0.06, -0.06))
             tail.eulerAngles.z = tilt
             root.addChildNode(tail)
         }
@@ -125,7 +125,7 @@ final class PirateFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         guard let hinge = node.child("patch") else { return }
         let eye = face.eye(left: true)
         hinge.position = SCNVector3(eye.x, eye.y + 0.02, eye.z + 0.02)
@@ -168,7 +168,7 @@ final class RoyalFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         node.child("sparkles")?.emit(CGFloat(4 + 40 * face.smile))
     }
 }
@@ -195,7 +195,7 @@ final class RobotFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         node.child("bulb")?.geometry?.firstMaterial?.emission.intensity = CGFloat(0.15 + face.eyesClosed * 2)
     }
 }

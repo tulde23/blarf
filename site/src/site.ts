@@ -5,7 +5,9 @@ export const site = {
   // The support address. It appears in the footer and on the support and privacy pages.
   email: 'support@admonis.app',
   // The day the privacy policy last changed.
-  policyDate: 'December 14, 2026',
-  // Set to the App Store link once the app is live; until then the pages say "coming soon".
+  policyDate: 'December 15, 2026',
+  // Set each to its store link once the app is live there; until then the button says "coming soon".
+  // Google Play's will be https://play.google.com/store/apps/details?id=com.blarf.app
   appStore: '' as string,
+  googlePlay: '' as string,
 };

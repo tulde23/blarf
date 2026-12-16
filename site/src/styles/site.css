@@ -124,6 +124,8 @@ main, .top, .bottom { width: min(1060px, 100% - 36px); margin-inline: auto; }
 .badge:nth-child(4) { background: var(--blue);   rotate: 5deg; }
 .badge:hover { animation: jiggle 0.4s ease-in-out infinite; }
 
+.ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; }
+.ctas .cta:nth-child(2) { rotate: 2deg; }
 .cta {
   display: inline-block; text-decoration: none; font-weight: 900; font-size: 22px;
   padding: 16px 30px; border-radius: 26px 999px 30px 999px;

@@ -34,7 +34,7 @@ final class GooglyFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         // Which way is down, seen from the face; and how far the head just moved.
         let toFace = simd_inverse(face.transform)
         let down = toFace * SIMD4<Float>(0, -1, 0, 0)
@@ -92,7 +92,7 @@ final class FishyFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         let blow = max(face.puff, face.pucker)
         let s = 1 + face.pucker * 0.6
         node.child("lips")?.scale = SCNVector3(s, s, s)
@@ -125,7 +125,7 @@ final class LoveFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         node.child("hearts")?.emit(CGFloat(1 + 20 * face.smile))
     }
 }
@@ -153,7 +153,7 @@ final class PartyFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         node.child("confetti")?.emit(face.mouthOpen > 0.35 ? 40 : 0)
     }
 }
@@ -179,7 +179,7 @@ final class SleepyFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         let sleepy = face.eyesClosed > 0.55 || face.mouthOpen > 0.55
         node.child("zzz")?.emit(sleepy ? 3 : 0)
     }

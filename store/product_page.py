@@ -78,7 +78,7 @@ def stickers(W: int, H: int, safe: tuple, size: float) -> str:
     return "".join(out)
 
 
-def page(W: int, H: int, safe: tuple, tagline: bool) -> str:
+def page(W: int, H: int, safe: tuple, tagline: bool, sticker_size: float | None = None) -> str:
     sx, sy, sw, sh = safe
     if tagline:
         b = blob(sh * 0.92)
@@ -106,7 +106,7 @@ def page(W: int, H: int, safe: tuple, tagline: bool) -> str:
 html, body {{ margin: 0; width: {W}px; height: {H}px; overflow: hidden; }}
 body {{ position: relative; background: radial-gradient(ellipse at 40% 35%, #8fd3ff 0%, #5b8dff 55%, #4a6ef0 100%); }}
 </style></head><body>
-{stickers(W, H, safe, sticker)}
+{stickers(W, H, safe, sticker_size or sticker)}
 <div style="position:absolute;left:{sx}px;top:{sy}px;width:{sw}px;height:{sh}px;display:flex;
   align-items:center;justify-content:center;gap:{gap:.0f}px">{inner}</div>
 {guide}

@@ -1,4 +1,4 @@
-"""Renders Blarf's App Store assets: the app icon and the 6.9" iPhone screenshots.
+"""Renders Blarf's store assets: the app icon, and the iPhone and Android screenshots.
 
     python store/render.py
 
@@ -6,10 +6,10 @@ Writes store/out/ (gitignored) and puts the icon into the app's asset catalog. N
 (to draw the HTML at exact pixel sizes) and Pillow (to check the size and drop the alpha channel,
 which App Store Connect rejects).
 
-Screenshots: put real captures from the phone in store/captures/, named after each screen's "file" in
-screens.json (1-blarf.png, 2-pup.png, ...). Captures can be any size; they fill the phone. A screen
-without one gets a drawn mockup of the app from mockups.py (a cartoon kid wearing the filter), or,
-for a screen mockups.py doesn't draw, a loud PLACEHOLDER so it can't be uploaded by mistake.
+The screens inside the frames are the real app, photographed on a simulator by capture_ios.py and
+capture_android.py into store/captures/ios/ and store/captures/android/, and named after each
+screen's "file" in screens.json. A missing one gets a loud PLACEHOLDER so it can't be uploaded by
+mistake.
 """
 import html
 import json
@@ -21,8 +21,6 @@ import tempfile
 from pathlib import Path
 
 from PIL import Image
-
-import mockups
 
 STORE = Path(__file__).resolve().parent
 ROOT = STORE.parent
@@ -39,6 +37,8 @@ BLOB_2X = (294, 307)
 
 ICON = 1024
 SHOT_W, SHOT_H = 1320, 2868  # App Store Connect's 6.9" iPhone size, portrait: drawn at this size
+PLAY_H = 2347                 # the same width at 9:16, for Google Play (it refuses taller than 2:1)
+PLAY = (1080, 1920)
 # Written to out/screenshots/<folder>/, one folder per App Store Connect screenshot slot. Each slot
 # takes only its own sizes, so drop each folder on its own slot (the same sizes as Keylo's).
 SCREENSHOTS = OUT / "screenshots"
@@ -107,7 +107,10 @@ html, body {{ margin: 0; width: {ICON}px; height: {ICON}px; overflow: hidden; }}
 </svg></body></html>"""
 
 
-def shot_html(screen: dict, capture: Path | None) -> str:
+def shot_html(screen: dict, capture: Path | None, folder: str, height: int, aspect: float) -> str:
+    # The phone fills the width on an iPhone screenshot; Play's is shorter, so its phone is smaller.
+    phone_h = min(2173, height - 620)
+    phone_w = round((phone_h - 32) * aspect) + 32
     if capture:
         phone = f'<img src="{capture.as_uri()}" alt="">'
     else:
@@ -115,12 +118,12 @@ def shot_html(screen: dict, capture: Path | None) -> str:
   <div class="big">PLACEHOLDER</div>
   <div>📸 Put a capture here:</div>
   <div class="what">{html.escape(screen["capture"])}</div>
-  <div class="path">store/captures/{screen["file"]}.png</div>
+  <div class="path">store/captures/{folder}/{screen["file"]}.png</div>
 </div>"""
     ink = screen["ink"]
     shadow = INK if ink.lower() == "#ffffff" else "rgba(255,255,255,.85)"
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>
-html, body {{ margin: 0; width: {SHOT_W}px; height: {SHOT_H}px; overflow: hidden; }}
+html, body {{ margin: 0; width: {SHOT_W}px; height: {height}px; overflow: hidden; }}
 body {{
   background-color: {screen["bg"]}; {SPRINKLES}
   font-family: {FONT}; color: {ink}; position: relative;
@@ -136,7 +139,7 @@ h1 {{
   border: 6px solid {INK}; box-shadow: 8px 8px 0 {INK}; rotate: 1.5deg;
 }}
 .phone {{
-  position: absolute; left: 160px; width: 1000px; height: 2173px; bottom: 70px;
+  position: absolute; left: {(SHOT_W - phone_w) // 2}px; width: {phone_w}px; height: {phone_h}px; bottom: 70px;
   border: 16px solid {INK}; border-radius: 110px; overflow: hidden; background: #fff;
   box-shadow: 26px 26px 0 {INK}; rotate: -1deg; box-sizing: border-box;
 }}
@@ -222,31 +225,25 @@ def main() -> None:
         print("blob      Blarf/Assets.xcassets/LaunchBlob.imageset (@2x, @3x)")
 
         missing = []
-        for screen in screens:
-            capture = next((p for ext in ("png", "jpg", "jpeg", "PNG", "JPG")
-                            if (p := CAPTURES / f"{screen['file']}.{ext}").exists()), None)
-            label = "capture  "
-            if not capture:
-                missing.append(screen["file"])
-                if screen["file"] in mockups.KIDS:
-                    drawn = render(mockups.mockup_html(screen["file"]), f"mockup-{screen['file']}",
-                                   mockups.PX_W, mockups.PX_H, profile)
-                    capture = drawn.replace(BUILD / drawn.name)  # not for upload: keep it out of out/
-                    label = "mockup   "
-                else:
-                    label = "PLACEHOLD"
-            shot = render(shot_html(screen, capture), f"iphone69-{screen['file']}", SHOT_W, SHOT_H, profile)
-            for folder, size in SCREEN_SIZES.items():
-                dest = SCREENSHOTS / folder
-                dest.mkdir(parents=True, exist_ok=True)
-                fit(Image.open(shot), size).save(dest / f"{screen['file']}.png", optimize=True)
-            shot.unlink()
-            print(f"{label} {screen['file']}.png  ({', '.join(SCREEN_SIZES)})")
+        jobs = [("ios", SHOT_H, 1320 / 2868, SCREEN_SIZES), ("android", PLAY_H, 1080 / 2400, {"android-phone": PLAY})]
+        for system, height, aspect, sizes in jobs:
+            for screen in screens:
+                capture = CAPTURES / system / f"{screen['file']}.png"
+                if not capture.exists():
+                    missing.append(f"{system}/{screen['file']}")
+                    capture = None
+                page = shot_html(screen, capture, system, height, aspect)
+                shot = render(page, f"{system}-{screen['file']}", SHOT_W, height, profile)
+                for folder, size in sizes.items():
+                    dest = SCREENSHOTS / folder
+                    dest.mkdir(parents=True, exist_ok=True)
+                    fit(Image.open(shot), size).save(dest / f"{screen['file']}.png", optimize=True)
+                shot.unlink()
+                print(f"{'capture  ' if capture else 'PLACEHOLD'} {system} {screen['file']}.png  ({', '.join(sizes)})")
 
     shutil.rmtree(BUILD, ignore_errors=True)
     if missing:
-        print(f"\n{len(missing)} screenshot(s) use a mockup or placeholder, not a capture from store/captures/: "
-              f"{', '.join(missing)}")
+        print(f"\n{len(missing)} screenshot(s) are placeholders, for want of a capture: {', '.join(missing)}")
 
 
 if __name__ == "__main__":

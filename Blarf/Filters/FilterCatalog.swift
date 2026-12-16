@@ -1,5 +1,7 @@
 /// Every filter, in the order the picker shows them. Add a new one here.
 enum FilterCatalog {
+    static let squishy = SquishyFilter()
+
     static let all: [FaceFilter] = [
         FaceFilter(id: "plain", name: "Plain", icon: "🙂"),
         DogFilter(),
@@ -9,10 +11,11 @@ enum FilterCatalog {
         CoolFilter(),
         BigNoseFilter(),
         BigEyesFilter(),
+        BigEarsFilter(),
         PinchyFilter(),
         BigHeadFilter(),
         BigMouthFilter(),
-        SquishyFilter(),
+        squishy,
         BunnyFilter(),
         KittyFilter(),
         PiggyFilter(),

@@ -5,38 +5,62 @@
     "sub": "Open your mouth and watch it pour.",
     "bg": "#9b5de5",
     "ink": "#ffffff",
-    "capture": "Blarf filter, mouth wide open, rainbow pouring out"
+    "capture": "Blarf, mouth open, rainbow pouring"
   },
   {
     "file": "2-pup",
-    "headline": "Puppy face,<br>tongue and all.",
-    "sub": "Open your mouth for the tongue.",
+    "headline": "40 silly faces.<br>Start with Pup.",
+    "sub": "They follow your face in 3D.",
     "bg": "#ffd23f",
     "ink": "#2a1846",
-    "capture": "Pup filter, mouth open so the tongue shows"
+    "capture": "Pup"
   },
   {
-    "file": "3-alien",
-    "headline": "Wiggly alien<br>antennae!",
-    "sub": "Raise your eyebrows. Boing.",
+    "file": "3-pile",
+    "headline": "Pile them on!<br>Four at once.",
+    "sub": "Googly eyes? Top hat? Yes. Both.",
     "bg": "#3ccf91",
     "ink": "#2a1846",
-    "capture": "Alien filter, eyebrows raised"
+    "capture": "Googly kept on, with Fancy"
   },
   {
-    "file": "4-hearts",
-    "headline": "Heart shades.<br>So fabulous.",
-    "sub": "Snap it. Save it. Share it.",
+    "file": "4-bigeyes",
+    "headline": "Enormous eyes.<br>Or teeny ones.",
+    "sub": "Slide from small to big.",
+    "bg": "#ff8c42",
+    "ink": "#2a1846",
+    "capture": "Big Eyes, slider near the right"
+  },
+  {
+    "file": "5-squishy",
+    "headline": "Your face<br>is putty.",
+    "sub": "Drag it. Stretch it. Giggle.",
     "bg": "#ff7eb6",
     "ink": "#2a1846",
-    "capture": "Hearts filter, smiling"
+    "capture": "Squishy, nose pulled out"
   },
   {
-    "file": "5-free",
+    "file": "6-video",
+    "headline": "Hold the button<br>for a video.",
+    "sub": "Sound and all.",
+    "bg": "#ff4d6d",
+    "ink": "#ffffff",
+    "capture": "Recording with Blarf on"
+  },
+  {
+    "file": "7-photo",
+    "headline": "Silly up photos<br>you already have.",
+    "sub": "Every face in the picture.",
+    "bg": "#ffd23f",
+    "ink": "#2a1846",
+    "capture": "Photo editor, Royal"
+  },
+  {
+    "file": "8-free",
     "headline": "Free. No ads.<br>No tracking.",
     "sub": "Nothing leaves your phone. Ever.",
     "bg": "#4d9fff",
     "ink": "#ffffff",
-    "capture": "Any filter, with the filter row showing at the bottom"
+    "capture": "Hearts"
   }
 ]

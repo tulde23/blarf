@@ -2,23 +2,45 @@ import ARKit
 import SceneKit
 import SwiftUI
 
-/// The front camera with face tracking, and the filter drawn on the face.
+/// The front camera with face tracking, and the filters drawn on the face.
 @MainActor
 final class FaceCamera: ObservableObject {
     /// Something the person needs to fix (the camera turned off in Settings), or nil.
     @Published private(set) var problem: String?
 
     /// Face tracking needs the TrueDepth camera (iPhone X and later).
-    let isSupported = ARFaceTrackingConfiguration.isSupported
+    let isSupported: Bool
 
-    let sceneView = FaceSceneView(frame: .zero)
+    /// The picture, inside a holder that keeps the filters told of its size.
+    let view = CameraHolder()
+    private let arView: ARSCNView?  // nil for a stand-in
+    private let sceneView: SCNView
     private let director = FilterDirector()
+    private var recorder: VideoRecorder?
+    private var running = false
 
     init() {
-        sceneView.delegate = director
-        sceneView.automaticallyUpdatesLighting = true
+        var supported = ARFaceTrackingConfiguration.isSupported
+        var made: SCNView?
+        #if DEBUG
+        if let standIn = StandIn.wanted {
+            supported = true
+            made = director.pretend(standIn)
+        }
+        #endif
+        isSupported = supported
+        if let made {
+            sceneView = made
+            arView = nil
+        } else {
+            let ar = ARSCNView(frame: .zero)
+            ar.delegate = director
+            ar.automaticallyUpdatesLighting = true
+            sceneView = ar
+            arView = ar
+        }
         sceneView.autoenablesDefaultLighting = true
-        sceneView.onResize = { [director] size in director.screen = size }
+        view.hold(sceneView) { [director] size in director.screen = size }
         director.onProblem = { [weak self] message in
             DispatchQueue.main.async { self?.problem = message }
         }
@@ -26,86 +48,159 @@ final class FaceCamera: ObservableObject {
 
     func start() {
         guard isSupported else { return }
+        problem = nil
+        running = true
+        run(sound: false, options: [.resetTracking, .removeExistingAnchors])
+    }
+
+    private func run(sound: Bool, options: ARSession.RunOptions = []) {
+        guard running, let arView else { return }
         let config = ARFaceTrackingConfiguration()
         config.isLightEstimationEnabled = true
         config.maximumNumberOfTrackedFaces = 1
-        problem = nil
-        sceneView.session.run(config, options: [.resetTracking, .removeExistingAnchors])
+        config.providesAudioData = sound  // the microphone is on only while a video records
+        arView.session.run(config, options: options)
     }
 
     func pause() {
-        sceneView.session.pause()
+        running = false
+        arView?.session.pause()
     }
 
-    func use(_ filter: FaceFilter) {
-        sceneView.technique = filter.technique
-        director.use(filter)
+    /// Puts these filters on, all at once.
+    func use(_ filters: [FaceFilter]) {
+        let bendy = filters.contains { $0.isBendy }
+        if bendy != (sceneView.technique != nil) { sceneView.technique = bendy ? ScreenBend.makeTechnique() : nil }
+        director.use(filters)
     }
 
-    /// What's on screen right now: the camera image with the filter, mirrored like a selfie.
+    /// What's on screen right now: the camera image with the filters, mirrored like a selfie.
     func snapshot() -> UIImage {
-        sceneView.snapshot()
+        // A snapshot is drawn in pixels, not points, so the face would seem to be somewhere else:
+        // keep the bends from the last frame on screen.
+        director.holdsBends = true
+        defer { director.holdsBends = false }
+        return sceneView.snapshot()
+    }
+
+    /// Starts a video of what `snapshot` would show.
+    func startRecording(sound: Bool) throws {
+        let sound = sound && arView != nil
+        let recorder = try VideoRecorder(view: sceneView, sound: sound)
+        self.recorder = recorder
+        if sound { run(sound: true) }
+        director.recorder = recorder
+    }
+
+    /// Ends the video and hands it over, or nil if it didn't work. Does nothing if none is running.
+    func stopRecording(_ done: @escaping (URL?) -> Void) {
+        guard let recorder else { return }
+        self.recorder = nil
+        director.recorder = nil
+        recorder.stop { [weak self] file in
+            if recorder.hasSound { self?.run(sound: false) }
+            done(file)
+        }
     }
 }
 
-/// Puts the chosen filter on the tracked face. Runs on SceneKit's render thread.
+/// Puts the chosen filters on the tracked face. Runs on SceneKit's render thread.
 private final class FilterDirector: NSObject, ARSCNViewDelegate {
     var onProblem: ((String) -> Void)?
 
     private let lock = NSLock()
-    private var wanted: FaceFilter = FilterCatalog.filter(id: FilterCatalog.startingId)
+    private var wanted: [FaceFilter] = []
 
     // Touched only on the render thread.
-    private var shown: FaceFilter?
-    private var props: SCNNode?
+    private var shown: [(filter: FaceFilter, props: SCNNode)] = []
 
-    func use(_ filter: FaceFilter) {
-        lock.lock()
-        wanted = filter
-        lock.unlock()
+    func use(_ filters: [FaceFilter]) {
+        locked { wanted = filters }
     }
 
     /// The camera view's size in points, kept up to date from the main thread.
     var screen: CGSize {
-        get { lock.lock(); defer { lock.unlock() }; return screenSize }
-        set { lock.lock(); screenSize = newValue; lock.unlock() }
+        get { locked { screenSize } }
+        set { locked { screenSize = newValue } }
     }
     private var screenSize = CGSize.zero
 
+    /// Leave the picture bent as it is for now. Set from the main thread.
+    var holdsBends: Bool {
+        get { locked { holding } }
+        set { locked { holding = newValue } }
+    }
+    private var holding = false
+
+    /// The video being made, if one is. Set from the main thread.
+    var recorder: VideoRecorder? {
+        get { locked { video } }
+        set { locked { video = newValue } }
+    }
+    private var video: VideoRecorder?
+
+    private func locked<T>(_ work: () -> T) -> T {
+        lock.lock()
+        defer { lock.unlock() }
+        return work()
+    }
+
+    /// Dresses the face under `node`.
+    private func dress(_ node: SCNNode, _ face: Face, renderer: SCNSceneRenderer) {
+        let screen = screen
+        guard let device = renderer.device, screen.width > 0, screen.height > 0 else { return }
+        let wanted = locked { self.wanted }
+
+        for old in shown where !wanted.contains(where: { $0 === old.filter }) { old.props.removeFromParentNode() }
+        shown.removeAll { old in !wanted.contains { $0 === old.filter } }
+        for filter in wanted where !shown.contains(where: { $0.filter === filter }) {
+            let props = filter.makeNode(device: device)
+            node.addChildNode(props)
+            shown.append((filter, props))
+        }
+
+        let hold = holdsBends
+        var bends: [Bend] = []
+        for (filter, props) in shown {
+            props.isHidden = !face.isTracked
+            props.enumerateHierarchy { child, _ in (child as? FaceMeshNode)?.update(from: face) }
+            filter.update(node: props, face: face)
+            if !hold, let more = filter.bend(face: face, node: props, renderer: renderer, screen: screen), face.isTracked { bends.append(more) }
+        }
+        if !hold { set(bends, on: renderer) }
+    }
+
+    private func set(_ bends: [Bend], on renderer: SCNSceneRenderer) {
+        let screen = screen
+        guard screen.height > 0 else { return }
+        let aspect = Float(screen.width / screen.height)
+        if let renderer = renderer as? SCNTechniqueSupport { ScreenBend.set(bends, aspect: aspect, on: renderer) }
+        recorder?.use(bends, aspect: aspect)
+    }
+
+    // MARK: From ARKit
+
     func renderer(_ renderer: SCNSceneRenderer, nodeFor anchor: ARAnchor) -> SCNNode? {
         guard anchor is ARFaceAnchor else { return nil }
-        shown = nil
-        props = nil
+        shown = []
         return SCNNode()
     }
 
     func renderer(_ renderer: SCNSceneRenderer, didUpdate node: SCNNode, for anchor: ARAnchor) {
-        guard let face = anchor as? ARFaceAnchor, let device = renderer.device else { return }
-
-        lock.lock()
-        let filter = wanted
-        lock.unlock()
-
-        if filter !== shown {
-            props?.removeFromParentNode()
-            let fresh = filter.makeNode(device: device)
-            node.addChildNode(fresh)
-            props = fresh
-            shown = filter
-        }
-        guard let props = props else { return }
-
-        props.isHidden = !face.isTracked
-        props.enumerateHierarchy { child, _ in
-            (child.geometry as? ARSCNFaceGeometry)?.update(from: face.geometry)
-        }
-        filter.update(node: props, face: face)
-        filter.updateScreen(face: face, node: props, renderer: renderer, screen: screen)
+        guard let anchor = anchor as? ARFaceAnchor else { return }
+        dress(node, Face(anchor), renderer: renderer)
     }
 
     func renderer(_ renderer: SCNSceneRenderer, didRemove node: SCNNode, for anchor: ARAnchor) {
-        guard anchor is ARFaceAnchor else { return }
-        shown?.faceLost()
+        if anchor is ARFaceAnchor { set([], on: renderer) }
+    }
+
+    func renderer(_ renderer: SCNSceneRenderer, didRenderScene scene: SCNScene, atTime time: TimeInterval) {
+        recorder?.add(from: renderer, at: time)
+    }
+
+    func session(_ session: ARSession, didOutputAudioSampleBuffer sample: CMSampleBuffer) {
+        recorder?.hear(sample)
     }
 
     func session(_ session: ARSession, didFailWithError error: Error) {
@@ -115,11 +210,58 @@ private final class FilterDirector: NSObject, ARSCNViewDelegate {
             onProblem?("The camera stopped: \(error.localizedDescription)")
         }
     }
+
+    // MARK: From a photo
+
+    #if DEBUG
+    private var standIn: (face: Face, node: SCNNode)?
+    private var backgroundSize = CGSize.zero
+
+    /// A plain view of the stand-in's photo, with its face dressed the same way.
+    @MainActor func pretend(_ standIn: StandIn) -> SCNView {
+        let view = SCNView(frame: .zero)
+        let scene = SCNScene()
+        let camera = SCNNode()
+        camera.camera = SCNCamera()
+        camera.camera?.fieldOfView = StandIn.fieldOfView
+        camera.camera?.projectionDirection = .vertical
+        camera.camera?.zNear = 0.01
+        scene.rootNode.addChildNode(camera)
+        let face = SCNNode()
+        face.simdTransform = standIn.face.transform
+        scene.rootNode.addChildNode(face)
+        view.scene = scene
+        view.pointOfView = camera
+        view.delegate = self
+        view.isPlaying = true
+        view.rendersContinuously = true
+        self.standIn = (standIn.face, face)
+        return view
+    }
+
+    func renderer(_ renderer: SCNSceneRenderer, updateAtTime time: TimeInterval) {
+        guard let standIn else { return }
+        let screen = screen
+        if backgroundSize != screen, screen.width > 0, let photo = StandIn.wanted {
+            backgroundSize = screen
+            renderer.scene?.background.contents = photo.background(for: screen)
+        }
+        dress(standIn.node, standIn.face, renderer: renderer)
+    }
+    #endif
 }
 
-/// The AR view, telling the filters its size (they need it to find the face on screen).
-final class FaceSceneView: ARSCNView {
-    var onResize: ((CGSize) -> Void)?
+/// Holds the camera picture and says when its size changes: the filters need it to find the face
+/// on screen.
+final class CameraHolder: UIView {
+    private var onResize: ((CGSize) -> Void)?
+
+    func hold(_ picture: UIView, onResize: @escaping (CGSize) -> Void) {
+        self.onResize = onResize
+        picture.frame = bounds
+        picture.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        addSubview(picture)
+    }
 
     override func layoutSubviews() {
         super.layoutSubviews()
@@ -131,6 +273,6 @@ final class FaceSceneView: ARSCNView {
 struct CameraView: UIViewRepresentable {
     let camera: FaceCamera
 
-    func makeUIView(context: Context) -> FaceSceneView { camera.sceneView }
-    func updateUIView(_ uiView: FaceSceneView, context: Context) {}
+    func makeUIView(context: Context) -> CameraHolder { camera.view }
+    func updateUIView(_ uiView: CameraHolder, context: Context) {}
 }

@@ -34,7 +34,7 @@ final class AstronautFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         node.child("rockets")?.emit(face.mouthOpen > 0.4 ? 4 : 0)
     }
 }
@@ -62,7 +62,7 @@ final class WizardFilter: FaceFilter {
         root.child("tip")?.emit(6)
 
         // The beard hangs from the chin, pointing down, and drops when the jaw opens.
-        let white = Parts.material(UIColor(white: 0.97, alpha: 1))
+        let white = Parts.material(UIColor(white: 0.97, alpha: 1), glow: UIColor(white: 0.25, alpha: 1))
         let beard = Parts.cone(radius: 0.055, height: 0.12, white)
         beard.eulerAngles.z = .pi
         beard.name = "beard"
@@ -83,7 +83,7 @@ final class WizardFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         node.child("beard")?.position = SCNVector3(0, -0.07 - face.mouthOpen * 0.03, 0.035)
         node.child("spell")?.emit(face.mouthOpen > 0.35 ? 18 : 0)
     }
@@ -147,7 +147,7 @@ final class FlowerFilter: FaceFilter {
         return root
     }
 
-    override func update(node: SCNNode, face: ARFaceAnchor) {
+    override func update(node: SCNNode, face: Face) {
         let open = 1 + face.smile * 0.18
         node.child("petals")?.scale = SCNVector3(open, open * 1.15, 1)
         node.child("butterflies")?.emit(face.smile > 0.4 ? 3 : 0)
