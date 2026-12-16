@@ -12,4 +12,6 @@ export const site = {
   // Anyone can join the iPhone test here. The button uses it until appStore is set.
   testFlight: 'https://testflight.apple.com/join/hVtJwph4' as string,
   googlePlay: '' as string,
+  // Google Play's page for joining the test. The button uses it until googlePlay is set.
+  playTest: 'https://play.google.com/apps/testing/com.blarf.app' as string,
 };
