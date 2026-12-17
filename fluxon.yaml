@@ -19,7 +19,7 @@ apps:
       # The Play upload key and service account InkStat uses too (same developer account). The
       # upload key only proves an upload is ours; Play App Signing holds the one phones check.
       signing: keylo:inkstat/android-signing
-      play: { key: keylo:orbit/play, track: internal }
+      play: { key: keylo:orbit/play, track: internal, console: https://play.google.com/console/developers/9130526007122941376/app/4974720520958502797/app-dashboard }
 
 versions:
   # marketing: app.json#expo.version   # where the app's version (1.2.3) is written
