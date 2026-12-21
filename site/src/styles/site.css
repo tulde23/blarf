@@ -137,7 +137,7 @@ h2::after { content: ''; display: block; height: 12px; margin-top: 4px; backgrou
 
 /* Filter shelves: one row of stickers per group, swiped sideways (scroll snapping, no script).
    The next sticker peeks in at the edge so it's plain there's more. */
-.shelf { margin: 0 0 18px; }
+.shelf { margin: 0 0 34px; }
 .shelf-title { margin: 0; font-size: clamp(24px, 3.4vw, 30px); font-weight: 900; }
 .shelf-count {
   display: inline-block; font-size: 15px; padding: 2px 10px; border-radius: 999px; vertical-align: middle;
@@ -145,12 +145,78 @@ h2::after { content: ''; display: block; height: 12px; margin-top: 4px; backgrou
 }
 .shelf-blurb { margin: 2px 0 0; color: var(--muted); font-weight: 700; font-size: 17px; }
 .filters {
+  /* Room past each end of the row (up to the page's margin) for a soft fade, so stickers fade
+     out where the row crops them, on both sides, while the first one still lines up with the page. */
+  --edge: min(56px, max(8px, calc(50vw - 50%)));
   display: flex; gap: 26px; overflow-x: auto; overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory; scroll-padding-inline: 8px;
+  scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge);
   /* Room for the tilt, the tape and the shadow, which would otherwise be clipped. */
-  padding: 28px 8px 30px; margin: 0 -8px;
+  padding: 28px var(--edge) 30px; margin-inline: calc(-1 * var(--edge));
   scrollbar-color: var(--pink) transparent; scrollbar-width: auto;
+  mask-image: linear-gradient(to right, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent);
 }
+
+/* Moving between stickers: the arrows and dots glide the row rather than jump, and stickers ease
+   in as they come into the row and out as they leave, tied to the scrolling itself. */
+.filters { scroll-behavior: smooth; }
+@keyframes sticker-in { from { scale: 0.82; opacity: 0.35; } to { scale: 1; opacity: 1; } }
+@keyframes sticker-out { from { scale: 1; opacity: 1; } to { scale: 0.82; opacity: 0.35; } }
+@supports (animation-timeline: view()) {
+  .filter {
+    animation: sticker-in ease-out both, sticker-out ease-in both;
+    animation-timeline: view(inline), view(inline);
+    animation-range: entry 0% entry 100%, exit 0% exit 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .filters { scroll-behavior: auto; }
+  .filter { animation: none; }
+}
+
+/* Arrows and dots. carousel.js adds real ones (.shelf-arrow, .shelf-dot) and marks the shelf
+   .js-carousel; without it, browsers with CSS carousel parts draw their own. */
+.shelf-arrow, .shelf:not(.js-carousel) .filters::scroll-button(*) {
+  width: 50px; height: 50px; border-radius: 50%; z-index: 2; cursor: pointer;
+  border: 3px solid var(--ink); background: var(--yellow); color: var(--ink);
+  font: 900 22px/1 var(--font); box-shadow: 4px 4px 0 var(--ink); transition: transform 0.15s, opacity 0.2s;
+}
+.shelf-arrow:hover, .shelf:not(.js-carousel) .filters::scroll-button(*):hover { transform: scale(1.1); }
+.shelf-dot, .shelf:not(.js-carousel) .filter::scroll-marker {
+  width: 14px; height: 14px; border-radius: 50%; padding: 0; cursor: pointer;
+  border: 3px solid var(--ink); background: var(--paper); transition: background 0.2s, scale 0.2s;
+}
+.shelf-dot[aria-current], .shelf:not(.js-carousel) .filter::scroll-marker:target-current { background: var(--pink); scale: 1.25; }
+.shelf-dots, .shelf:not(.js-carousel) .filters::scroll-marker-group {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: -8px;
+}
+
+/* With the script: arrows halfway over each end of the row, both always there (they wrap round). */
+.js-carousel .filters { scrollbar-width: none; }
+.js-carousel .filters::-webkit-scrollbar { display: none; }
+.shelf-frame { position: relative; }
+.shelf-arrow { position: absolute; top: 50%; translate: 0 -50%; }
+.shelf-arrow.back { left: -22px; }  /* the frame is the page column, not the wider row */
+.shelf-arrow.more { right: -22px; }
+
+/* Without it, where the browser has CSS carousel parts. */
+@supports selector(::scroll-button(*)) {
+  .shelf:not(.js-carousel) { position: relative; anchor-scope: --row; }
+  .shelf:not(.js-carousel) .filters { scroll-marker-group: after; scrollbar-width: none; anchor-name: --row; }
+  .shelf:not(.js-carousel) .filters::-webkit-scrollbar { display: none; }
+  .shelf:not(.js-carousel) .filter::scroll-marker { content: ''; }
+  .shelf:not(.js-carousel) .filters::scroll-button(*) {
+    position: absolute; position-anchor: --row; top: anchor(center); translate: 0 -50%;
+  }
+  .shelf:not(.js-carousel) .filters::scroll-button(*):disabled { opacity: 0; pointer-events: none; }
+  .shelf:not(.js-carousel) .filters::scroll-button(left) { content: '←' / 'Back'; left: calc(anchor(left) - 14px); }
+  .shelf:not(.js-carousel) .filters::scroll-button(right) { content: '→' / 'More'; right: calc(anchor(right) - 14px); }
+}
+
+/* Phones swipe; the arrows are for a mouse. */
+@media (hover: none), (max-width: 640px) {
+  .shelf-arrow, .shelf:not(.js-carousel) .filters::scroll-button(*) { display: none; }
+}
+
 .filters::-webkit-scrollbar { height: 16px; }
 .filters::-webkit-scrollbar-thumb { background: var(--pink); border: 3px solid var(--ink); border-radius: 999px; }
 .filters::-webkit-scrollbar-track { background: transparent; }
