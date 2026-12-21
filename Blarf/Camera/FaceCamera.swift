@@ -41,6 +41,9 @@ final class FaceCamera: ObservableObject {
         }
         sceneView.autoenablesDefaultLighting = true
         view.hold(sceneView) { [director] size in director.screen = size }
+        director.onCameraLive = { [weak self] in
+            DispatchQueue.main.async { self?.cameraLive() }
+        }
         director.onProblem = { [weak self] message in
             DispatchQueue.main.async { self?.problem = message }
         }
@@ -69,9 +72,22 @@ final class FaceCamera: ObservableObject {
 
     /// Puts these filters on, all at once.
     func use(_ filters: [FaceFilter]) {
-        let bendy = filters.contains { $0.isBendy }
-        if bendy != (sceneView.technique != nil) { sceneView.technique = bendy ? ScreenBend.makeTechnique() : nil }
+        wanted = filters
+        // Once the camera is drawing, the screen pass stays on: it paints the camera picture
+        // (CameraBackdrop). Not before: on iOS 27 SceneKit crashes if ARSCNView has the pass before
+        // its first camera frame.
+        let pass = isCameraLive || filters.contains { $0.isBendy }
+        if pass != (sceneView.technique != nil) { sceneView.technique = pass ? ScreenBend.makeTechnique() : nil }
         director.use(filters)
+    }
+
+    private var wanted: [FaceFilter] = []
+    private var isCameraLive = false
+
+    private func cameraLive() {
+        guard !isCameraLive else { return }
+        isCameraLive = true
+        use(wanted)
     }
 
     /// What's on screen right now: the camera image with the filters, mirrored like a selfie.
@@ -107,6 +123,9 @@ final class FaceCamera: ObservableObject {
 /// Puts the chosen filters on the tracked face. Runs on SceneKit's render thread.
 private final class FilterDirector: NSObject, ARSCNViewDelegate {
     var onProblem: ((String) -> Void)?
+    /// Called (on the render thread) once the camera has drawn a frame.
+    var onCameraLive: (() -> Void)?
+    private var saidLive = false
 
     private let lock = NSLock()
     private var wanted: [FaceFilter] = []
@@ -198,6 +217,20 @@ private final class FilterDirector: NSObject, ARSCNViewDelegate {
 
     func renderer(_ renderer: SCNSceneRenderer, didRemove node: SCNNode, for anchor: ARAnchor) {
         if anchor is ARFaceAnchor { set([], on: renderer) }
+    }
+
+    private let backdrop = CameraBackdrop()
+
+    /// Hands the camera picture to the screen pass, just before each frame is drawn.
+    func renderer(_ renderer: SCNSceneRenderer, willRenderScene scene: SCNScene, atTime time: TimeInterval) {
+        guard let view = renderer as? ARSCNView, let frame = view.session.currentFrame, let device = renderer.device else { return }
+        if !saidLive {
+            saidLive = true
+            onCameraLive?()
+        }
+        let picture = backdrop.picture(of: frame, screen: screen, device: device)
+        ScreenBend.set(picture, linear: ScreenBend.isLinear(renderer.colorPixelFormat), on: view)
+        recorder?.use(picture)
     }
 
     func renderer(_ renderer: SCNSceneRenderer, didRenderScene scene: SCNScene, atTime time: TimeInterval) {

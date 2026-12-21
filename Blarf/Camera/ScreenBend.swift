@@ -1,4 +1,5 @@
 import SceneKit
+import UIKit
 
 /// How a filter bends the finished picture.
 enum Bend {
@@ -21,7 +22,9 @@ enum ScreenBend {
     static func makeTechnique() -> SCNTechnique? {
         var warpInputs: [String: String] = ["colorSampler": "COLOR", "aspect": "aspect"]
         var squishInputs: [String: String] = ["colorSampler": "bent", "aspect": "aspect"]
-        var symbols: [String: Any] = ["aspect": ["type": "float"]]
+        var symbols: [String: Any] = ["aspect": ["type": "float"], "cameraPlace": ["type": "vec4"], "cameraShift": ["type": "vec4"],
+                                      "cameraY": ["type": "sampler2D"], "cameraCbCr": ["type": "sampler2D"]]
+        for name in ["cameraPlace", "cameraShift", "cameraY", "cameraCbCr"] { warpInputs[name] = name }
         for slot in 0..<spotSlots {
             warpInputs["spot\(slot)"] = "spot\(slot)"
             symbols["spot\(slot)"] = ["type": "vec4"]
@@ -32,7 +35,7 @@ enum ScreenBend {
                 symbols[name] = ["type": "vec4"]
             }
         }
-        return SCNTechnique(dictionary: [
+        let technique = SCNTechnique(dictionary: [
             "passes": [
                 "blarf_warp": [
                     "draw": "DRAW_QUAD",
@@ -49,6 +52,9 @@ enum ScreenBend {
             "sequence": ["blarf_warp", "blarf_squish"],
             "symbols": symbols,
         ])
+        // Something to read until there's a camera picture.
+        for name in ["cameraY", "cameraCbCr"] { technique?.setValue(SCNMaterialProperty(contents: UIColor.black), forKey: name) }
+        return technique
     }
 
     /// Bends what `renderer` draws, if it has the technique on. `aspect` is the screen's width over
@@ -74,5 +80,26 @@ enum ScreenBend {
             put(slot < smears.count ? smears[slot].move : SCNVector4Zero, "move\(slot)")
         }
         technique.setValue(NSNumber(value: aspect), forKey: "aspect")
+    }
+
+    /// Paints `picture` under what `renderer` draws, or stops painting it when nil. `linear` says
+    /// the renderer draws in linear colour (an sRGB pixel format), so the camera's colours are
+    /// converted to match.
+    static func set(_ picture: CameraBackdrop.Picture?, linear: Bool, on renderer: SCNTechniqueSupport) {
+        guard let technique = renderer.technique else { return }
+        guard let picture else {
+            technique.setValue(NSValue(scnVector4: SCNVector4Zero), forKey: "cameraShift")
+            return
+        }
+        let t = picture.place
+        technique.setValue(SCNMaterialProperty(contents: picture.luma), forKey: "cameraY")
+        technique.setValue(SCNMaterialProperty(contents: picture.chroma), forKey: "cameraCbCr")
+        technique.setValue(NSValue(scnVector4: SCNVector4(Float(t.a), Float(t.b), Float(t.c), Float(t.d))), forKey: "cameraPlace")
+        technique.setValue(NSValue(scnVector4: SCNVector4(Float(t.tx), Float(t.ty), 1, linear ? 1 : 0)), forKey: "cameraShift")
+    }
+
+    /// Whether a renderer drawing in `format` works in linear colour.
+    static func isLinear(_ format: MTLPixelFormat) -> Bool {
+        [.bgra8Unorm_srgb, .rgba8Unorm_srgb, .bgr10_xr_srgb, .bgra10_xr_srgb].contains(format)
     }
 }

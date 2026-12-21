@@ -61,8 +61,14 @@ final class VideoRecorder {
 
     /// Bends the next pictures the way the screen's are. SceneKit's render thread.
     func use(_ bends: [Bend], aspect: Float) {
-        if bends.isEmpty != (renderer.technique == nil) { renderer.technique = bends.isEmpty ? nil : ScreenBend.makeTechnique() }
+        if renderer.technique == nil { renderer.technique = ScreenBend.makeTechnique() }
         ScreenBend.set(bends, aspect: aspect, on: renderer)
+    }
+
+    /// Paints the camera picture under the next pictures (CameraBackdrop). SceneKit's render thread.
+    func use(_ picture: CameraBackdrop.Picture?) {
+        if renderer.technique == nil { renderer.technique = ScreenBend.makeTechnique() }
+        ScreenBend.set(picture, linear: true, on: renderer)  // it draws into .bgra8Unorm_srgb
     }
 
     /// Adds the picture the view has just drawn. SceneKit's render thread.

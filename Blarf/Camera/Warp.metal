@@ -59,11 +59,15 @@ struct WarpSymbols {
     float4 spot13;
     float4 spot14;
     float4 spot15;
+    float4 cameraPlace;   // a, b, c, d of the screen-to-camera-image transform
+    float4 cameraShift;   // tx, ty; z 1 when there is a camera picture to paint; w 1 for linear colour
     float aspect;
 };
 
 fragment half4 blarf_warp_fragment(WarpVertexOut in [[stage_in]],
                                    texture2d<float, access::sample> colorSampler [[texture(0)]],
+                                   texture2d<float, access::sample> cameraY [[texture(1)]],
+                                   texture2d<float, access::sample> cameraCbCr [[texture(2)]],
                                    constant WarpSymbols &symbols [[buffer(0)]]) {
     constexpr sampler s(coord::normalized, address::clamp_to_edge, filter::linear);
     float2 uv = in.uv;
@@ -83,7 +87,18 @@ fragment half4 blarf_warp_fragment(WarpVertexOut in [[stage_in]],
     uv = warp_spot(uv, symbols.spot13, symbols.aspect);
     uv = warp_spot(uv, symbols.spot14, symbols.aspect);
     uv = warp_spot(uv, symbols.spot15, symbols.aspect);
-    return half4(colorSampler.sample(s, uv));
+    half4 drawn = half4(colorSampler.sample(s, uv));
+    // The camera picture under it all, where SceneKit didn't draw it itself (CameraBackdrop.swift).
+    if (symbols.cameraShift.z > 0.5 && drawn.a < 1.0h) {
+        float2 at = float2(symbols.cameraPlace.x * uv.x + symbols.cameraPlace.z * uv.y + symbols.cameraShift.x,
+                           symbols.cameraPlace.y * uv.x + symbols.cameraPlace.w * uv.y + symbols.cameraShift.y);
+        float y = cameraY.sample(s, at).r;
+        float2 cbcr = cameraCbCr.sample(s, at).rg - 0.5;
+        float3 rgb = saturate(float3(y + 1.402 * cbcr.y, y - 0.344136 * cbcr.x - 0.714136 * cbcr.y, y + 1.772 * cbcr.x));
+        if (symbols.cameraShift.w > 0.5) rgb = select(pow((rgb + 0.055) / 1.055, 2.4), rgb / 12.92, rgb <= 0.04045);
+        drawn += half4(half3(rgb), 1.0h) * (1.0h - drawn.a);
+    }
+    return drawn;
 }
 
 // The Squishy filter's pass (SquishyFilter in Blarf/Filters/SquishyFilter.swift): finger drags
