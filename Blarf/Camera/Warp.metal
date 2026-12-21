@@ -4,7 +4,7 @@ using namespace metal;
 
 // The funhouse-mirror pass for WarpFilter (Blarf/Filters/WarpFilters.swift): after SceneKit has
 // drawn the frame (camera picture and props), this redraws it with round spots bulged out or
-// pinched in, from up to four filters of up to four spots each (ScreenBend.swift). Each spot is a float4:
+// pinched in, from up to eight filters of up to four spots each (ScreenBend.swift). Each spot is a float4:
 //   xy  its centre on screen, 0...1 from the top-left corner
 //   z   its radius, as a fraction of the screen's height (0 turns the spot off)
 //   w   strength: above 0 bulges (magnifies, up to about 0.9), below 0 pinches
@@ -59,6 +59,22 @@ struct WarpSymbols {
     float4 spot13;
     float4 spot14;
     float4 spot15;
+    float4 spot16;
+    float4 spot17;
+    float4 spot18;
+    float4 spot19;
+    float4 spot20;
+    float4 spot21;
+    float4 spot22;
+    float4 spot23;
+    float4 spot24;
+    float4 spot25;
+    float4 spot26;
+    float4 spot27;
+    float4 spot28;
+    float4 spot29;
+    float4 spot30;
+    float4 spot31;
     float4 cameraPlace;   // a, b, c, d of the screen-to-camera-image transform
     float4 cameraShift;   // tx, ty; z 1 when there is a camera picture to paint; w 1 for linear colour
     float aspect;
@@ -87,6 +103,22 @@ fragment half4 blarf_warp_fragment(WarpVertexOut in [[stage_in]],
     uv = warp_spot(uv, symbols.spot13, symbols.aspect);
     uv = warp_spot(uv, symbols.spot14, symbols.aspect);
     uv = warp_spot(uv, symbols.spot15, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot16, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot17, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot18, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot19, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot20, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot21, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot22, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot23, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot24, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot25, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot26, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot27, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot28, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot29, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot30, symbols.aspect);
+    uv = warp_spot(uv, symbols.spot31, symbols.aspect);
     half4 drawn = half4(colorSampler.sample(s, uv));
     // The camera picture under it all, where SceneKit didn't draw it itself (CameraBackdrop.swift).
     if (symbols.cameraShift.z > 0.5 && drawn.a < 1.0h) {

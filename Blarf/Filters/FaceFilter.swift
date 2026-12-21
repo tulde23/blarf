@@ -68,8 +68,9 @@ enum Parts {
     }
 
     /// The face itself as a mesh with its own material (holes left for the eyes and mouth).
-    static func faceMesh(device: MTLDevice, material: SCNMaterial) -> SCNNode {
-        FaceMeshNode(material: material, forehead: true)
+    /// `textured` lets the material paint a picture on it, laid out as `FaceMeshNode.spot` says.
+    static func faceMesh(device: MTLDevice, material: SCNMaterial, textured: Bool = false) -> SCNNode {
+        FaceMeshNode(material: material, forehead: true, textured: textured)
     }
 
     static func material(_ color: UIColor, shiny: Bool = false, glow: UIColor? = nil) -> SCNMaterial {

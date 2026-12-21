@@ -3,62 +3,108 @@
 import Page from '../layouts/Page.astro';
 import { site } from '../site';
 
-// The same filters, in the same order, as the app's picker (Blarf/Filters/FilterCatalog.swift).
-// "how" is what makes each one react.
-const filters = [
-  { emoji: '🐶', name: 'Pup', text: 'Floppy ears and a shiny nose.', how: 'Open your mouth: tongue!' },
-  { emoji: '🌈', name: 'Blarf', text: 'The one the app is named after.', how: 'Open wide. Rainbow.' },
-  { emoji: '👀', name: 'Googly', text: 'Giant googly eyes that slosh around.', how: 'Shake your head' },
-  { emoji: '🫧', name: 'Bubblegum', text: 'A pink bubble that grows and grows… then POPS.', how: 'Pucker or puff to blow' },
-  { emoji: '😎', name: 'Cool', text: 'Pixel shades that drop onto your face.', how: 'Raise your eyebrows: up they fly' },
-  { emoji: '👃', name: 'Big Nose', text: 'A funhouse mirror: huge nose, teeny eyes.', how: 'Open your mouth: it grows' },
-  { emoji: '🥺', name: 'Big Eyes', text: 'Giant eyes and a tiny mouth.', how: 'Raise your eyebrows: bigger!' },
-  { emoji: '👂', name: 'Big Ears', text: 'Elephant ears. Or teeny tiny ones.', how: 'Open your mouth: flap' },
-  { emoji: '🤏', name: 'Pinchy', text: 'Your whole face, squished into the middle.', how: 'Pucker: squish harder' },
-  { emoji: '🤯', name: 'Big Head', text: 'A wobbly bobblehead.', how: 'Puff your cheeks: inflate' },
-  { emoji: '👄', name: 'Big Mouth', text: 'A normal face… until you open wide.', how: 'Open wide: GIANT mouth' },
-  { emoji: '🫠', name: 'Squishy', text: 'Your face is putty: pull your nose, stretch your cheeks.', how: 'Drag your face on the screen' },
-  { emoji: '🥚', name: 'Baldy', text: 'No hair. None. Just a big shiny head.', how: 'Raise your eyebrows: gleam' },
-  { emoji: '🕺', name: 'Afro', text: 'Great big curls with a comb stuck in them.', how: 'Open your mouth: BIGGER' },
-  { emoji: '🤘', name: 'Mohawk', text: 'A shaved head and a row of neon spikes.', how: 'Raise your eyebrows: taller' },
-  { emoji: '🎀', name: 'Pigtails', text: 'Red braids with blue bows.', how: 'Open your mouth: up they fly' },
-  { emoji: '🥣', name: 'Bowl Cut', text: 'A haircut done with a mixing bowl.', how: 'Raise your eyebrows: lift the lid' },
-  { emoji: '👸', name: 'Long Locks', text: 'Golden fairy-tale hair, way past your shoulders.', how: 'Smile: flowers' },
-  { emoji: '🐛', name: 'Unibrow', text: 'Two eyebrows. Then one. Then one ENORMOUS one.', how: 'Raise it: it wriggles' },
-  { emoji: '🧔', name: 'Beard', text: 'From a bit scruffy to down to your belly.', how: 'Talk: it wags' },
-  { emoji: '🐰', name: 'Bunny', text: 'Tall ears, whiskers and buck teeth. One ear flops.', how: 'Raise your eyebrows' },
-  { emoji: '🐱', name: 'Kitty', text: 'Pointy ears, pink nose, twitchy whiskers.', how: 'Frown: ears go flat' },
-  { emoji: '🐷', name: 'Piggy', text: 'A big pink snout and floppy ears.', how: 'Puff your cheeks' },
-  { emoji: '🐸', name: 'Froggy', text: 'Green skin, bug eyes, and a fly buzzing round.', how: 'Open wide: tongue!' },
-  { emoji: '👽', name: 'Alien', text: 'Green skin and wobbly antennae.', how: 'Raise your eyebrows' },
-  { emoji: '🚀', name: 'Astronaut', text: 'A glass space helmet, with stars floating behind you.', how: 'Open wide: rockets!' },
-  { emoji: '😍', name: 'Hearts', text: 'Heart-shaped pink sunglasses.', how: 'Always fabulous' },
-  { emoji: '🤡', name: 'Clown', text: 'A rainbow wig and a red nose.', how: 'Open your mouth: honk!' },
-  { emoji: '🎩', name: 'Fancy', text: 'Top hat, curly mustache and a monocle.', how: 'Look surprised' },
-  { emoji: '🏴‍☠️', name: 'Pirate', text: 'Polka-dot bandana, gold earring, eye patch.', how: 'Raise your eyebrows' },
-  { emoji: '👑', name: 'Royal', text: 'A golden crown with gems.', how: 'Smile: sparkles' },
-  { emoji: '🦸', name: 'Hero', text: 'A red hero mask and a lightning bolt.', how: 'Open wide: POW!' },
-  { emoji: '🧙', name: 'Wizard', text: 'A starry hat and a long white beard that wags when you talk.', how: 'Open wide: cast a spell' },
-  { emoji: '🦄', name: 'Unicorn', text: 'A pearly horn and rosy cheeks.', how: 'Smile: sparkles' },
-  { emoji: '😈', name: 'Devil', text: 'Little red horns and a red glow.', how: 'Frown: fire!' },
-  { emoji: '😇', name: 'Angel', text: 'A floating halo and flapping wings.', how: 'Smile: sparkles' },
-  { emoji: '🐲', name: 'Dragon', text: 'Horns and spikes down your head.', how: 'Open wide: fire!' },
-  { emoji: '😤', name: 'Steamy', text: 'Angry eyebrows that get angrier.', how: 'Frown: red face, steaming ears' },
-  { emoji: '👻', name: 'Boo', text: 'A ghostly face, with little ghosts circling your head.', how: 'Open wide: BOO!' },
-  { emoji: '🐠', name: 'Fishy', text: 'Big fish lips and fins.', how: 'Puff or pucker: bubbles' },
-  { emoji: '💕', name: 'Love', text: 'Heart cheeks that beat.', how: 'Smile: hearts' },
-  { emoji: '🌻', name: 'Flower', text: 'Your face in a sunflower, with a bee buzzing round.', how: 'Smile: butterflies' },
-  { emoji: '🤖', name: 'Robot', text: 'Shiny metal skin, bolts and an antenna.', how: 'Blink: it lights up' },
-  { emoji: '🥳', name: 'Party', text: 'A striped party hat.', how: 'Open wide: confetti!' },
-  { emoji: '😴', name: 'Sleepy', text: 'A droopy nightcap.', how: 'Close your eyes: Zzz' },
-  { emoji: '⛄️', name: 'Snowy', text: 'Carrot nose, top hat, falling snow.', how: 'Brrr' },
-  { emoji: '🦌', name: 'Reindeer', text: 'Antlers and a glowing red nose.', how: 'Open your mouth: glow' },
-  { emoji: '🎅', name: 'Holiday', text: 'A floppy hat and a fluffy beard, in the snow.', how: 'Talk: the beard moves' },
+// The filters, in groups. Every filter in the app's picker (Blarf/Filters/FilterCatalog.swift) is
+// here once; "how" is what makes each one react.
+const groups = [
+  {
+    name: 'Gross and silly', emoji: '🤪', blurb: 'The messy ones. Our favorites.',
+    filters: [
+      { emoji: '🌈', name: 'Blarf', text: 'The one the app is named after.', how: 'Open wide. Rainbow.' },
+      { emoji: '🤮', name: 'Pukey', text: 'A queasy green face. Uh oh.', how: 'Open wide: here it comes' },
+      { emoji: '💩', name: 'Poop Mouth', text: 'Flies buzz round your head. You know why.', how: 'Open your mouth: poops!' },
+      { emoji: '🥕', name: 'Carrot', text: 'Bunny teeth and a crunchy carrot.', how: 'Chomp: it gets shorter' },
+      { emoji: '👀', name: 'Googly', text: 'Giant googly eyes that slosh around.', how: 'Shake your head' },
+      { emoji: '🫧', name: 'Bubblegum', text: 'A pink bubble that grows and grows… then POPS.', how: 'Pucker or puff to blow' },
+      { emoji: '😤', name: 'Steamy', text: 'Angry eyebrows that get angrier.', how: 'Frown: red face, steaming ears' },
+      { emoji: '💕', name: 'Love', text: 'Heart cheeks that beat.', how: 'Smile: hearts' },
+    ],
+  },
+  {
+    name: 'Funhouse faces', emoji: '🪞', blurb: 'Your own face, stretched and squished. Each one has a Small to Big slider.',
+    filters: [
+      { emoji: '👃', name: 'Big Nose', text: 'A funhouse mirror: huge nose, teeny eyes.', how: 'Open your mouth: it grows' },
+      { emoji: '🥺', name: 'Big Eyes', text: 'Giant eyes and a tiny mouth.', how: 'Raise your eyebrows: bigger!' },
+      { emoji: '👂', name: 'Big Ears', text: 'Elephant ears. Or teeny tiny ones.', how: 'Open your mouth: flap' },
+      { emoji: '🤯', name: 'Big Head', text: 'A bobblehead that wobbles on a spring when you move.', how: 'Puff your cheeks: inflate' },
+      { emoji: '👄', name: 'Big Mouth', text: 'A normal face… until you open wide.', how: 'Open wide: GIANT mouth' },
+      { emoji: '🗿', name: 'Big Chin', text: 'A chin you could rest a book on.', how: 'Open your mouth: bigger' },
+      { emoji: '💋', name: 'Lips', text: 'Your lips, thin as a line or big and pouty.', how: 'Pucker: blow kisses' },
+      { emoji: '🐽', name: 'Nostrils', text: 'Huge nostrils that flare as you breathe.', how: 'Scrunch your nose: FLARE' },
+      { emoji: '🐿️', name: 'Chipmunk', text: 'Cheeks stuffed full of nuts.', how: 'Puff your cheeks: stuff them' },
+      { emoji: '🐹', name: 'Chubby', text: 'Round cheeks and a double chin.', how: 'Puff your cheeks: chubbier' },
+      { emoji: '🤏', name: 'Pinchy', text: 'Your whole face, squished into the middle.', how: 'Pucker: squish harder' },
+      { emoji: '🫠', name: 'Squishy', text: 'Your face is putty: pull your nose, stretch your cheeks.', how: 'Drag your face on the screen' },
+    ],
+  },
+  {
+    name: 'Animals', emoji: '🐾', blurb: 'Ears, snouts and whiskers.',
+    filters: [
+      { emoji: '🐶', name: 'Pup', text: 'Floppy ears and a shiny nose.', how: 'Open your mouth: tongue!' },
+      { emoji: '🐰', name: 'Bunny', text: 'Tall ears, whiskers and buck teeth. One ear flops.', how: 'Raise your eyebrows' },
+      { emoji: '🐱', name: 'Kitty', text: 'Pointy ears, pink nose, twitchy whiskers.', how: 'Frown: ears go flat' },
+      { emoji: '🐷', name: 'Piggy', text: 'A big pink snout and floppy ears.', how: 'Puff your cheeks' },
+      { emoji: '🐸', name: 'Froggy', text: 'Green skin, bug eyes, and a fly buzzing round.', how: 'Open wide: tongue!' },
+      { emoji: '🐠', name: 'Fishy', text: 'Big fish lips and fins.', how: 'Puff or pucker: bubbles' },
+    ],
+  },
+  {
+    name: 'Monsters and magic', emoji: '🔮', blurb: 'Spooky, sparkly and out of this world.',
+    filters: [
+      { emoji: '🧛', name: 'Dracula', text: 'Fangs, a pale face and a tall cape collar.', how: 'Open wide: bats!' },
+      { emoji: '🐺', name: 'Werewolf', text: 'A furry face and pointy wolf ears.', how: 'Open wide: AWOOO!' },
+      { emoji: '👻', name: 'Boo', text: 'A ghostly face, with little ghosts circling your head.', how: 'Open wide: BOO!' },
+      { emoji: '👽', name: 'Alien', text: 'Green skin and wobbly antennae.', how: 'Raise your eyebrows' },
+      { emoji: '🐲', name: 'Dragon', text: 'Horns and spikes down your head.', how: 'Open wide: fire!' },
+      { emoji: '😈', name: 'Devil', text: 'Little red horns and a red glow.', how: 'Frown: fire!' },
+      { emoji: '😇', name: 'Angel', text: 'A floating halo and flapping wings.', how: 'Smile: sparkles' },
+      { emoji: '🦄', name: 'Unicorn', text: 'A pearly horn and rosy cheeks.', how: 'Smile: sparkles' },
+      { emoji: '🧙', name: 'Wizard', text: 'A starry hat and a long white beard that wags when you talk.', how: 'Open wide: cast a spell' },
+    ],
+  },
+  {
+    name: 'Dress up', emoji: '🎭', blurb: 'Hats, masks, shades and a space helmet.',
+    filters: [
+      { emoji: '😎', name: 'Cool', text: 'Pixel shades that drop onto your face.', how: 'Raise your eyebrows: up they fly' },
+      { emoji: '😍', name: 'Hearts', text: 'Heart-shaped pink sunglasses.', how: 'Always fabulous' },
+      { emoji: '🤡', name: 'Clown', text: 'A rainbow wig and a red nose.', how: 'Open your mouth: honk!' },
+      { emoji: '🎩', name: 'Fancy', text: 'Top hat, curly mustache and a monocle.', how: 'Look surprised' },
+      { emoji: '🏴‍☠️', name: 'Pirate', text: 'Polka-dot bandana, gold earring, eye patch.', how: 'Raise your eyebrows' },
+      { emoji: '👑', name: 'Royal', text: 'A golden crown with gems.', how: 'Smile: sparkles' },
+      { emoji: '🦸', name: 'Hero', text: 'A red hero mask and a lightning bolt.', how: 'Open wide: POW!' },
+      { emoji: '🚀', name: 'Astronaut', text: 'A glass space helmet, with stars floating behind you.', how: 'Open wide: rockets!' },
+      { emoji: '🤖', name: 'Robot', text: 'Shiny metal skin, bolts and an antenna.', how: 'Blink: it lights up' },
+      { emoji: '🥳', name: 'Party', text: 'A striped party hat.', how: 'Open wide: confetti!' },
+      { emoji: '😴', name: 'Sleepy', text: 'A droopy nightcap.', how: 'Close your eyes: Zzz' },
+      { emoji: '🌻', name: 'Flower', text: 'Your face in a sunflower, with a bee buzzing round.', how: 'Smile: butterflies' },
+    ],
+  },
+  {
+    name: 'Hair', emoji: '💇', blurb: 'New hair, no hairdresser.',
+    filters: [
+      { emoji: '🥚', name: 'Baldy', text: 'No hair. None. Just a big shiny head.', how: 'Raise your eyebrows: gleam' },
+      { emoji: '🕺', name: 'Afro', text: 'Great big curls with a comb stuck in them.', how: 'Open your mouth: BIGGER' },
+      { emoji: '🤘', name: 'Mohawk', text: 'A shaved head and a row of neon spikes.', how: 'Raise your eyebrows: taller' },
+      { emoji: '🎀', name: 'Pigtails', text: 'Red braids with blue bows.', how: 'Open your mouth: up they fly' },
+      { emoji: '🥣', name: 'Bowl Cut', text: 'A haircut done with a mixing bowl.', how: 'Raise your eyebrows: lift the lid' },
+      { emoji: '👸', name: 'Long Locks', text: 'Golden fairy-tale hair, way past your shoulders.', how: 'Smile: flowers' },
+      { emoji: '🐛', name: 'Unibrow', text: 'Two eyebrows. Then one. Then one ENORMOUS one.', how: 'Raise it: it wriggles' },
+      { emoji: '🧔', name: 'Beard', text: 'From a bit scruffy to down to your belly.', how: 'Talk: it wags' },
+    ],
+  },
+  {
+    name: 'Holiday', emoji: '🎄', blurb: 'For the snowy time of year.',
+    filters: [
+      { emoji: '⛄️', name: 'Snowy', text: 'Carrot nose, top hat, falling snow.', how: 'Brrr' },
+      { emoji: '🦌', name: 'Reindeer', text: 'Antlers and a glowing red nose.', how: 'Open your mouth: glow' },
+      { emoji: '🎅', name: 'Holiday', text: 'A floppy hat and a fluffy beard, in the snow.', how: 'Talk: the beard moves' },
+    ],
+  },
 ];
+const count = groups.reduce((n, g) => n + g.filters.length, 0);
 
 // More to do with them.
 const tricks = [
-  { c: 'orange', h: '🎩 Pile them on', p: 'Googly eyes, a top hat and a giant mouth? Tap Add and wear up to four at once.' },
+  { c: 'orange', h: '🎩 Pile them on', p: 'Googly eyes, a top hat and a giant mouth? Tap Add to wear more at once: as many as fit across your screen, up to eight.' },
   { c: 'purple', h: '🎚️ Big or small', p: 'A slider on every funhouse face, beard and unibrow: from an enormous nose to barely any nose at all.' },
   { c: 'green', h: '🎬 Photos and videos', p: 'Tap the button for a photo. Hold it for a video, with sound.' },
   { c: 'blue', h: '🖼️ Photos you already have', p: 'Pick one and silly up every face in it: the whole family at once, and the cat and dog too.' },
@@ -78,7 +124,7 @@ const promises = [
 ---
 <Page
   title="Blarf: silly face filters, no ads"
-  description="Blarf is a free app for iPhone and Android with 48 silly face filters: puppy ears, googly eyes, dragon fire, unicorn sparkles and a rainbow you can blarf. No ads, no accounts, no tracking. Nothing leaves your phone."
+  description={`Blarf is a free app for iPhone and Android with ${count} silly face filters: puppy ears, googly eyes, dragon fire, unicorn sparkles and a rainbow you can blarf. No ads, no accounts, no tracking. Nothing leaves your phone.`}
 >
   <div class="hero">
     <h1 class="wordmark" aria-label="Blarf">
@@ -113,7 +159,7 @@ const promises = [
 
     <p class="tagline">Silly face filters. Free, for real.</p>
     <p class="lede">
-      48 silly faces: puppy ears, googly eyes, dragon fire, unicorn sparkles, and a rainbow that pours out when you open your mouth.
+      {count} silly faces: puppy ears, googly eyes, dragon fire, unicorn sparkles, and a rainbow that pours out when you open your mouth.
       No ads, no accounts, no tracking, and nothing ever leaves your phone.
     </p>
     <div class="badges">
@@ -131,17 +177,23 @@ const promises = [
 
   <section aria-labelledby="filters">
     <h2 id="filters">Pick a face. Any face.</h2>
-    <p class="section-lede">{filters.length} filters that follow your face in 3D, and most of them react when you make a face back. They might just make you blarf.</p>
-    <div class="filters">
-      {filters.map((f) => (
-        <article class="filter">
-          <span class="emoji" aria-hidden="true">{f.emoji}</span>
-          <h3>{f.name}</h3>
-          <p>{f.text}</p>
-          <span class="how">{f.how}</span>
-        </article>
-      ))}
-    </div>
+    <p class="section-lede">{count} filters that follow your face in 3D, and most of them react when you make a face back. They might just make you blarf.</p>
+    {groups.map((g) => (
+      <div class="shelf">
+        <h3 class="shelf-title"><span aria-hidden="true">{g.emoji}</span> {g.name} <span class="shelf-count">{g.filters.length}</span></h3>
+        <p class="shelf-blurb">{g.blurb}</p>
+        <div class="filters" role="list">
+          {g.filters.map((f) => (
+            <article class="filter" role="listitem">
+              <span class="emoji" aria-hidden="true">{f.emoji}</span>
+              <h4>{f.name}</h4>
+              <p>{f.text}</p>
+              <span class="how">{f.how}</span>
+            </article>
+          ))}
+        </div>
+      </div>
+    ))}
   </section>
 
   <section aria-labelledby="tricks">

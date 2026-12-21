@@ -91,11 +91,17 @@ enum Emoji {
     /// A chunky outlined word ("BOO!", "POW!"), drawn in the middle of a square, so it works as a
     /// particle image as well as a sticker.
     static func word(_ text: String, fill: UIColor, outline: UIColor, size: CGFloat = 320) -> UIImage {
-        var font = UIFont.systemFont(ofSize: size * 0.3, weight: .black)
-        if let rounded = font.fontDescriptor.withDesign(.rounded) { font = UIFont(descriptor: rounded, size: font.pointSize) }
-        let string = NSAttributedString(string: text, attributes: [
-            .font: font, .foregroundColor: fill, .strokeColor: outline, .strokeWidth: -7,
-        ])
+        func styled(_ points: CGFloat) -> NSAttributedString {
+            var font = UIFont.systemFont(ofSize: points, weight: .black)
+            if let rounded = font.fontDescriptor.withDesign(.rounded) { font = UIFont(descriptor: rounded, size: points) }
+            return NSAttributedString(string: text, attributes: [
+                .font: font, .foregroundColor: fill, .strokeColor: outline, .strokeWidth: -7,
+            ])
+        }
+        var string = styled(size * 0.3)
+        // A long word is shrunk to fit across.
+        let wide = string.size().width
+        if wide > size * 0.94 { string = styled(size * 0.3 * size * 0.94 / wide) }
         return UIGraphicsImageRenderer(size: CGSize(width: size, height: size)).image { _ in
             let box = string.size()
             string.draw(at: CGPoint(x: (size - box.width) / 2, y: (size - box.height) / 2))

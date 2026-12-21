@@ -76,12 +76,83 @@ final class PinchyFilter: WarpFilter {
     }
 }
 
-/// A bobblehead. Puff your cheeks to blow it up even bigger.
+/// A bobblehead: it wobbles on a spring when you move. Puff your cheeks to blow it up even bigger.
 final class BigHeadFilter: WarpFilter {
     init() { super.init(id: "bighead", name: "Big Head", icon: "🤯") }
 
     override func spots(face: Face) -> [Spot] {
         [Spot(at: SCNVector3(0, 0.02, 0.06), radius: 0.14, strength: min(0.85, 0.55 + face.puff * 0.35))]
+    }
+
+    // The bulge's middle on screen, chasing the head's on a spring. Render thread only.
+    private var at: SIMD2<Float>?
+    private var speed = SIMD2<Float>(0, 0)
+    private var last = 0.0
+
+    override func bend(face: Face, node: SCNNode, renderer: SCNSceneRenderer, screen: CGSize) -> Bend? {
+        guard case .spots(var spots)? = super.bend(face: face, node: node, renderer: renderer, screen: screen),
+              var spot = spots.first else { return nil }
+        let now = CACurrentMediaTime()
+        let dt = Float(min(0.05, max(0, now - last)))
+        last = now
+        let target = SIMD2(spot.x, spot.y)
+        var here = at ?? target
+        if dt > 0 {
+            // Springy, and only a little damped, so it overshoots and wobbles before settling.
+            speed += ((target - here) * 260 - speed * 7) * dt
+            here += speed * dt
+        }
+        // Never so far behind that the face slips out of the bulge.
+        let behind = here - target
+        let most = spot.z * 0.35
+        if simd_length(behind) > most { here = target + simd_normalize(behind) * most }
+        at = here
+        spot.x = here.x
+        spot.y = here.y
+        spots[0] = spot
+        return .spots(spots)
+    }
+}
+
+/// Stuffed chipmunk cheeks. Puff them out to stuff them fuller.
+final class ChipmunkFilter: WarpFilter {
+    init() { super.init(id: "chipmunk", name: "Chipmunk", icon: "🐿️") }
+
+    override func spots(face: Face) -> [Spot] {
+        let stuffed = min(0.9, 0.8 + face.puff * 0.1)
+        return [Float(-1), 1].map { side in Spot(at: SCNVector3(side * 0.046, -0.036, 0.045), radius: 0.048, strength: stuffed) }
+    }
+}
+
+/// Round chubby cheeks and a double chin. Puff your cheeks for more.
+final class ChubbyFilter: WarpFilter {
+    init() { super.init(id: "chubby", name: "Chubby", icon: "🐹") }
+
+    override func spots(face: Face) -> [Spot] {
+        let round = min(0.88, 0.7 + face.puff * 0.18)
+        return [Spot(at: SCNVector3(-0.05, -0.048, 0.04), radius: 0.056, strength: round),
+                Spot(at: SCNVector3(0.05, -0.048, 0.04), radius: 0.056, strength: round),
+                Spot(at: SCNVector3(0, -0.08, 0.045), radius: 0.05, strength: 0.6)]
+    }
+}
+
+/// A great big chin. Open your mouth and it gets even bigger.
+final class BigChinFilter: WarpFilter {
+    init() { super.init(id: "bigchin", name: "Big Chin", icon: "🗿") }
+
+    override func spots(face: Face) -> [Spot] {
+        [Spot(at: SCNVector3(0, -0.07, 0.05), radius: 0.062, strength: min(0.9, 0.84 + face.mouthOpen * 0.06))]
+    }
+}
+
+/// Huge nostrils that flare as you breathe. Scrunch your nose to flare them wide.
+final class NostrilsFilter: WarpFilter {
+    init() { super.init(id: "nostrils", name: "Nostrils", icon: "🐽") }
+
+    override func spots(face: Face) -> [Spot] {
+        let breathe = Float(0.5 + 0.5 * sin(CACurrentMediaTime() * 3))
+        let flare = min(0.9, 0.75 + face.sneer * 0.12 + breathe * 0.06)
+        return [Float(-1), 1].map { side in Spot(at: SCNVector3(side * 0.013, -0.013, 0.063), radius: 0.03, strength: flare) }
     }
 }
 

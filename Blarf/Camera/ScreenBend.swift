@@ -16,7 +16,7 @@ enum Bend {
 /// A view or renderer draws with its own copy of the technique it's given, so the numbers have to be
 /// set on that copy, every frame.
 enum ScreenBend {
-    static let spotSlots = 16
+    static let spotSlots = 32
     static let smearSlots = 12
 
     static func makeTechnique() -> SCNTechnique? {

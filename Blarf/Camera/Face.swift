@@ -46,14 +46,23 @@ extension Face {
 final class FaceMeshNode: SCNNode {
     private let material: SCNMaterial
     private let forehead: Bool
+    private let textured: Bool
+    /// Each tracked point's place in a flat picture of the face, from the first frame: kept, so a
+    /// painted picture stays on the same bit of skin as the face moves.
+    private var restSpots: [CGPoint] = []
+    /// How far this face's mouth is from where `spot` expects it, so painted pictures line up
+    /// with the real mouth. Found once, from the mouth's hole.
+    private var mouthShift = SIMD2<Float>(0, 0)
     /// The top edge, worked out once from the triangles: they never change, only the points do.
     private var edge: [Int] = []
     private var indices: [Int32] = []
     private var triangleCount = 0
 
-    init(material: SCNMaterial, forehead: Bool) {
+    /// `textured` gives the mesh texture coordinates: see `FaceMeshNode.spot`.
+    init(material: SCNMaterial, forehead: Bool, textured: Bool = false) {
         self.material = material
         self.forehead = forehead
+        self.textured = textured
         super.init()
         geometry = SCNGeometry()
         geometry?.firstMaterial = material
@@ -101,14 +110,28 @@ final class FaceMeshNode: SCNNode {
             for i in points.indices where simd_length_squared(normals[i]) > 0 { points[i] -= simd_normalize(normals[i]) * 0.0015 }
         }
 
-        let mesh = SCNGeometry(
-            sources: [
-                SCNGeometrySource(vertices: points.map { SCNVector3($0) }),
-                SCNGeometrySource(normals: normals.map { SCNVector3(simd_length_squared($0) > 0 ? simd_normalize($0) : SIMD3(0, 0, 1)) }),
-            ],
-            elements: [SCNGeometryElement(indices: indices, primitiveType: .triangles)])
+        var sources = [
+            SCNGeometrySource(vertices: points.map { SCNVector3($0) }),
+            SCNGeometrySource(normals: normals.map { SCNVector3(simd_length_squared($0) > 0 ? simd_normalize($0) : SIMD3(0, 0, 1)) }),
+        ]
+        if textured {
+            let shift = SIMD3(mouthShift.x, mouthShift.y, 0)
+            if restSpots.count != face.vertices.count { restSpots = face.vertices.map { Self.spot($0 + shift) } }
+            sources.append(SCNGeometrySource(textureCoordinates: restSpots + points[face.vertices.count...].map { Self.spot($0 + shift) }))
+        }
+        let mesh = SCNGeometry(sources: sources, elements: [SCNGeometryElement(indices: indices, primitiveType: .triangles)])
         mesh.firstMaterial = material
         geometry = mesh
+    }
+
+    /// Where a point of the face lands in a square picture painted on it: the face seen from the
+    /// front, 0.2 m wide and 0.24 m tall, centred 1 cm above the nose. So the eyes are near
+    /// (0.34, 0.43) and (0.66, 0.43), the nose tip near (0.5, 0.56) and the mouth at (0.5, 0.74):
+    /// every face is moved so that its mouth lands there exactly.
+    private static let mouthLevel: Float = 0.01 - 0.24 * 0.24  // where (0.5, 0.74) is
+
+    static func spot(_ p: SIMD3<Float>) -> CGPoint {
+        CGPoint(x: 0.5 + CGFloat(p.x) / 0.2, y: 0.5 - CGFloat(p.y - 0.01) / 0.24)
     }
 
     private func prepare(_ face: Face) {
@@ -141,6 +164,12 @@ final class FaceMeshNode: SCNNode {
             loops.append(loop)
         }
         guard let rim = loops.max(by: { width($0) < width($1) }) else { return }
+        // The mouth's hole is the lowest of the others (the eyes are higher).
+        func middle(_ ids: [Int32]) -> SIMD3<Float> { ids.reduce(SIMD3<Float>()) { $0 + face.vertices[Int($1)] } / Float(ids.count) }
+        if let mouth = loops.filter({ $0 != rim && $0.count > 4 }).min(by: { middle($0).y < middle($1).y }) {
+            let m = middle(mouth)
+            mouthShift = SIMD2(-m.x, Self.mouthLevel - m.y)
+        }
         guard forehead else {
             // The hider covers the eyes and mouth too, or props behind the head would show through.
             for loop in loops where loop != rim {

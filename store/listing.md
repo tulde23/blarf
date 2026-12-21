@@ -9,7 +9,7 @@ Blarf
 Silly face filters, no ads
 
 ## Promotional text (170): 166
-No ads. No tracking. No accounts. Blarf never even goes online, so your face stays on your phone. 48 silly face filters, free for real. Open wide and blarf a rainbow!
+No ads. No tracking. No accounts. Blarf never even goes online, so your face stays on your phone. 58 silly face filters, free for real. Open wide and blarf a rainbow!
 
 ## Keywords (100): 98
 Comma-separated, no spaces after commas. Apple already searches the name and subtitle, so these don't repeat them.
@@ -37,13 +37,16 @@ FREE. REALLY.
 No price. No in-app purchases. No "premium" filters. No subscription hiding behind a free trial. No ads, ever. Every filter is yours from the first tap.
 
 OPEN YOUR MOUTH. BLARF A RAINBOW.
-Swipe through 48 filters that follow your face in 3D, and most of them react when you make a face back:
+Swipe through 58 filters that follow your face in 3D, and most of them react when you make a face back:
 • Blarf: open wide and a rainbow pours out
+• Pukey and Poop Mouth: open wide and… well, you can guess
+• Carrot: bunny teeth and a carrot that gets shorter with every chomp
+• Dracula and Werewolf: fangs and bats, fur and an AWOOO!
 • Pup: floppy ears and a nose, and a tongue when you open your mouth
 • Googly: giant googly eyes that slosh around when you shake your head
 • Bubblegum: pucker up to blow a bubble that grows and grows… then POPS
 • Cool: pixel shades drop onto your eyes; raise your eyebrows to flip them up
-• Big Nose, Big Eyes, Big Ears, Big Head, Big Mouth and Pinchy: funhouse-mirror faces, with a slider from teeny to enormous
+• Big Nose, Big Eyes, Big Ears, Big Head, Big Mouth, Big Chin, Lips, Nostrils, Chipmunk, Chubby and Pinchy: funhouse-mirror faces, with a slider from teeny to enormous
 • Squishy: your face is putty. Drag it on the screen to pull your nose out or stretch your cheeks
 • Baldy, Afro, Mohawk, Pigtails, Bowl Cut and Long Locks: new hair, or none at all
 • Unibrow and Beard: slide from scruffy to enormous
@@ -64,7 +67,7 @@ Swipe through 48 filters that follow your face in 3D, and most of them react whe
 • Robot: blink and your antenna lights up
 
 PILE THEM ON
-Googly eyes AND a top hat? Yes. Tap Add to keep a filter on, then swipe to the next. Up to four at once.
+Googly eyes AND a top hat? Yes. Tap Add to keep a filter on, then swipe to the next. As many as fit across your screen, up to eight at once.
 
 MAKE A VIDEO
 Tap the button for a photo, or hold it down for a video, sound and all.
@@ -152,13 +155,16 @@ FREE. REALLY.
 No price. No in-app purchases. No "premium" filters. No subscription hiding behind a free trial. No ads, ever. Every filter is yours from the first tap.
 
 OPEN YOUR MOUTH. BLARF A RAINBOW.
-Swipe through 48 filters that follow your face in 3D, and most of them react when you make a face back:
+Swipe through 58 filters that follow your face in 3D, and most of them react when you make a face back:
 • Blarf: open wide and a rainbow pours out
+• Pukey and Poop Mouth: open wide and… well, you can guess
+• Carrot: bunny teeth and a carrot that gets shorter with every chomp
+• Dracula and Werewolf: fangs and bats, fur and an AWOOO!
 • Pup: floppy ears and a nose, and a tongue when you open your mouth
 • Googly: giant googly eyes that slosh around when you shake your head
 • Bubblegum: pucker up to blow a bubble that grows and grows… then POPS
 • Cool: pixel shades drop onto your eyes; raise your eyebrows to flip them up
-• Big Nose, Big Eyes, Big Ears, Big Head, Big Mouth and Pinchy: funhouse-mirror faces, with a slider from teeny to enormous
+• Big Nose, Big Eyes, Big Ears, Big Head, Big Mouth, Big Chin, Lips, Nostrils, Chipmunk, Chubby and Pinchy: funhouse-mirror faces, with a slider from teeny to enormous
 • Squishy: your face is putty. Drag it on the screen to pull your nose out or stretch your cheeks
 • Baldy, Afro, Mohawk, Pigtails, Bowl Cut and Long Locks: new hair, or none at all
 • Unibrow and Beard: slide from scruffy to enormous
@@ -179,7 +185,7 @@ Swipe through 48 filters that follow your face in 3D, and most of them react whe
 • Robot: blink and your antenna lights up
 
 PILE THEM ON
-Googly eyes AND a top hat? Yes. Tap Add to keep a filter on, then swipe to the next. Up to four at once.
+Googly eyes AND a top hat? Yes. Tap Add to keep a filter on, then swipe to the next. As many as fit across your screen, up to eight at once.
 
 MAKE A VIDEO
 Tap the button for a photo, or hold it down for a video, sound and all.

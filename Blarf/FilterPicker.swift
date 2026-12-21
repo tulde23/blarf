@@ -20,8 +20,13 @@ struct FilterPicker: View {
     /// The filter scrolled to the middle; drives `selected`.
     @State private var centered: String?
 
-    /// With the one in the middle that makes four at once.
-    private let mostKept = 3
+    /// How many can be kept: as many chips as fit across in one row, with the one in the middle
+    /// making at most eight at once.
+    private var mostKept: Int { min(7, max(1, Int((rowWidth - 2 * chipMargin + chipSpacing) / (chipWidth + chipSpacing)))) }
+    @State private var rowWidth: CGFloat = 390
+    private let chipWidth: CGFloat = 64
+    private let chipSpacing: CGFloat = 8
+    private let chipMargin: CGFloat = 12
     private let size: CGFloat = 64
     private let spacing: CGFloat = 14
 
@@ -50,6 +55,8 @@ struct FilterPicker: View {
             }
             .font(.system(.headline, design: .rounded).weight(.bold))
             .animation(.snappy, value: selected)
+            .frame(maxWidth: .infinity)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rowWidth = $0 }
 
             GeometryReader { geo in
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -93,8 +100,9 @@ struct FilterPicker: View {
     }
 
     /// The filters kept on.
+    /// The kept filters, in one centred row (`mostKept` makes sure they fit).
     private var bubbles: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: chipSpacing) {
             ForEach(kept.compactMap { id in items.first { $0.id == id } }) { item in
                 Button {
                     withAnimation(.snappy) { kept.removeAll { $0 == item.id } }
@@ -103,7 +111,7 @@ struct FilterPicker: View {
                         Text(item.icon).font(.system(size: 20))
                         Image(systemName: "xmark").font(.system(size: 12, weight: .bold))
                     }
-                    .padding(.horizontal, 12)
+                    .frame(width: chipWidth)
                     .padding(.vertical, 8)
                     .background(.ultraThinMaterial, in: Capsule())
                     .overlay(Capsule().stroke(Color(hex: 0xFF7EB6), lineWidth: 2))
