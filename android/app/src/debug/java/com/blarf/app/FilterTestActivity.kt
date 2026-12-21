@@ -40,6 +40,7 @@ import org.json.JSONObject
  *     adb push group.jpg $D/photo.jpg     # any photo, for the photo filters; photo-2.jpg and so on too
  *     adb shell am start -n com.blarf.app/.FilterTestActivity
  *     #   add --es only bald,afro to draw just those live filters
+ *     #   add --es stack bald,afro,bigeyes to draw those at once as well
  *     adb logcat -s BlarfTest             # ends with "done"
  *     adb pull $D/out
  *
@@ -111,6 +112,13 @@ class FilterTestActivity : Activity() {
                 repeat(3) { stage.draw(listOf(filter), 540, 1170, 1 / 30f) }
                 save(gpu.read(), "slider-$end-${filter.id}")
                 filter.amount = filter.startingAmount!!
+            }
+            // Any filters at once, from --es stack a,b,c.
+            intent.getStringExtra("stack")?.split(",")?.let { ids ->
+                val stage = Stage(gpu)
+                stage.take(picture, acting)
+                repeat(30) { stage.draw(ids.map(FilterCatalog::filter), 540, 1170, 1 / 30f) }
+                save(gpu.read(), "stack-custom")
             }
             if (only != null) return
             // A two-second silent video of one filter.

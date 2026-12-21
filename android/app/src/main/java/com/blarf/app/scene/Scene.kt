@@ -53,8 +53,9 @@ class Material(
     var cutout = false
 }
 
-/** Which copy of the tracked face a node draws. */
-enum class FaceMesh { WHOLE, WITH_HOLES }
+/** Which copy of the tracked face a node draws. PICTURE is WITH_HOLES with texture coordinates,
+ *  so its material's picture is painted on the skin, laid out as camera.FacePicture says. */
+enum class FaceMesh { WHOLE, WITH_HOLES, PICTURE }
 
 class Node(
     val mesh: Mesh? = null,

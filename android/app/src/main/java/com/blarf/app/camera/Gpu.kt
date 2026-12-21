@@ -62,6 +62,12 @@ class Gpu(private val model: FaceModel) {
     private val faceVertices = one { glGenBuffers(1, it, 0) }
     private val faceData: FloatBuffer = floats((model.points.size / 3 + model.extra.size) * 8)
 
+    // Where each face point lands in a picture painted on the face (FacePicture), for the painted
+    // face node it was worked out for: from that node's first frame, so the picture stays put on
+    // the skin. Made again for a new node or a new face.
+    private var picture: FloatArray? = null
+    private var pictureFor: Node? = null
+
     private val particleArrays = one { glGenVertexArrays(1, it, 0) }
     private val particleBuffer = one { glGenBuffers(1, it, 0) }
     private val particleData: FloatBuffer = floats(ParticleSystem.MAX * ParticleSystem.DRAWN)
@@ -152,6 +158,7 @@ class Gpu(private val model: FaceModel) {
 
             glEnable(GL_DEPTH_TEST)
             glDepthFunc(GL_LEQUAL)
+            if (face == null) pictureFor = null
             if (face != null) drawProps(view, props, face)
             drawParticles(view, particles)
         }
@@ -207,7 +214,6 @@ class Gpu(private val model: FaceModel) {
     }
 
     private fun drawProps(view: View, props: List<Node>, face: Face) {
-        sendFace(face)
         val shown = ArrayList<Node>()
         fun collect(node: Node) {
             if (node.hidden) return
@@ -215,6 +221,12 @@ class Gpu(private val model: FaceModel) {
             node.children.forEach(::collect)
         }
         props.forEach(::collect)
+        val painted = shown.firstOrNull { it.face == FaceMesh.PICTURE }
+        if (painted !== pictureFor) {
+            pictureFor = painted
+            picture = painted?.let { FacePicture.spots(face) }
+        }
+        sendFace(face)
 
         glUseProgram(prop.id)
         prop.matrix("projection", view.projection)
@@ -247,6 +259,7 @@ class Gpu(private val model: FaceModel) {
         color("tint", m.color, 1f)
         color("glow", m.glow ?: Color.BLACK, m.glowAmount)
         if (node.face != null) {
+            // The face's points are in camera space already.
             prop.matrix("world", IDENTITY)
             val whole = node.face == FaceMesh.WHOLE
             glBindVertexArray(faceArrays[if (whole) 0 else 1])
@@ -284,7 +297,8 @@ class Gpu(private val model: FaceModel) {
         glDepthMask(true)
     }
 
-    /** The face's points with smooth normals. */
+    /** The face's points with smooth normals, and their places in a painted picture if a node
+     *  needs them (the other face nodes ignore them). */
     private fun sendFace(face: Face) {
         val p = face.points
         val n = FloatArray(p.size)
@@ -301,11 +315,13 @@ class Gpu(private val model: FaceModel) {
                 n[i + 2] += ux * vy - uy * vx
             }
         }
+        val spots = picture?.takeIf { it.size == p.size / 3 * 2 }
         faceData.clear()
         for (i in p.indices step 3) {
             val length = sqrt(n[i] * n[i] + n[i + 1] * n[i + 1] + n[i + 2] * n[i + 2]).coerceAtLeast(1e-12f)
             faceData.put(p[i]).put(p[i + 1]).put(p[i + 2])
-            faceData.put(n[i] / length).put(n[i + 1] / length).put(n[i + 2] / length).put(0f).put(0f)
+            faceData.put(n[i] / length).put(n[i + 1] / length).put(n[i + 2] / length)
+            if (spots != null) faceData.put(spots[i / 3 * 2]).put(spots[i / 3 * 2 + 1]) else faceData.put(0f).put(0f)
         }
         faceData.flip()
         glBindBuffer(GL_ARRAY_BUFFER, faceVertices)

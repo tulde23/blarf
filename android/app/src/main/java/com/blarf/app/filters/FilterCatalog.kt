@@ -9,14 +9,17 @@ object FilterCatalog {
 
     val squishy = SquishyFilter()
 
-    val all: List<FaceFilter> = listOf(FaceFilter("plain", "Plain", "🙂"), DogFilter(), BlarfFilter(), GooglyFilter(), BubblegumFilter(), CoolFilter()) +
+    val all: List<FaceFilter> = listOf(
+        FaceFilter("plain", "Plain", "🙂"), DogFilter(), BlarfFilter(), PukeyFilter(), PoopMouthFilter(), GooglyFilter(), BubblegumFilter(), CoolFilter(),
+    ) +
         WarpFilter.all +
         listOf(
             squishy,
             BaldFilter(), AfroFilter(), MohawkFilter(), PigtailsFilter(), BowlCutFilter(), LongLocksFilter(), UnibrowFilter(), BeardFilter(),
-            BunnyFilter(), KittyFilter(), PiggyFilter(), FroggyFilter(), AlienFilter(), AstronautFilter(),
+            WerewolfFilter(), LipsFilter(),
+            BunnyFilter(), CarrotFilter(), KittyFilter(), PiggyFilter(), FroggyFilter(), AlienFilter(), AstronautFilter(),
             HeartShadesFilter(), ClownFilter(), FancyFilter(), PirateFilter(), RoyalFilter(), HeroFilter(), WizardFilter(),
-            UnicornFilter(), DevilFilter(), AngelFilter(), DragonFilter(), SteamyFilter(), BooFilter(), FishyFilter(),
+            UnicornFilter(), DevilFilter(), DraculaFilter(), AngelFilter(), DragonFilter(), SteamyFilter(), BooFilter(), FishyFilter(),
             LoveFilter(), FlowerFilter(), RobotFilter(), PartyFilter(), SleepyFilter(), SnowyFilter(), ReindeerFilter(), HolidayFilter(),
         )
 

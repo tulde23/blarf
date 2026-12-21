@@ -9,17 +9,19 @@ import com.blarf.app.scene.transformPoint
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.min
+import kotlin.math.sin
 
 /**
  * A funhouse-mirror filter: instead of putting props on the face, it bends the picture itself,
- * bulging some spots out (a giant nose) and pinching others in (tiny eyes).
+ * bulging some spots out (a giant nose) and pinching others in (tiny eyes). `spots` says which
+ * spots for this frame, at most four.
  */
-class WarpFilter(id: String, name: String, icon: String, private val spots: (Face) -> List<Spot>) : FaceFilter(id, name, icon, startingAmount = Strength.NORMAL) {
+open class WarpFilter(id: String, name: String, icon: String, private val spots: (Face) -> List<Spot>) : FaceFilter(id, name, icon, startingAmount = Strength.NORMAL) {
     /** One round spot, in face space like a prop: its size in meters, and a strength above 0 to
      *  bulge (up to about 0.9) or below 0 to pinch. */
     class Spot(val at: Vec3, val radius: Float, val strength: Float)
 
-    override fun bend(face: Face, view: View): Bend {
+    override fun bend(face: Face, view: View): Bend.Spots {
         val values = FloatArray(16)
         spots(face).forEachIndexed { slot, spot ->
             val (size, strength) = Strength.tune(spot.radius, spot.strength, amount)
@@ -61,14 +63,6 @@ class WarpFilter(id: String, name: String, icon: String, private val spots: (Fac
                     Spot(f.mouth, 0.042f, -0.9f),
                 )
             },
-            // The whole face squished into the middle. Pucker to squish harder.
-            WarpFilter("pinchy", "Pinchy", "🤏") { f ->
-                listOf(Spot(Vec3(0f, 0f, 0.06f), 0.13f, -(0.7f + f.pucker * 0.5f)))
-            },
-            // A bobblehead. Puff your cheeks to blow it up even bigger.
-            WarpFilter("bighead", "Big Head", "🤯") { f ->
-                listOf(Spot(Vec3(0f, 0.02f, 0.06f), 0.14f, min(0.85f, 0.55f + f.puff * 0.35f)))
-            },
             // Elephant ears. They flap when you open and close your mouth.
             WarpFilter("bigears", "Big Ears", "👂") { f ->
                 listOf(-1f, 1f).map { side ->
@@ -78,11 +72,81 @@ class WarpFilter(id: String, name: String, icon: String, private val spots: (Fac
                     Spot(Vec3(side * 0.086f, 0.003f, -0.03f), 0.05f, min(0.9f, 0.7f + f.mouthOpen * 0.2f) * seen)
                 }
             },
+            // The whole face squished into the middle. Pucker to squish harder.
+            WarpFilter("pinchy", "Pinchy", "🤏") { f ->
+                listOf(Spot(Vec3(0f, 0f, 0.06f), 0.13f, -(0.7f + f.pucker * 0.5f)))
+            },
+            BigHeadFilter(),
             // A normal face until you open wide: then a giant mouth.
             WarpFilter("bigmouth", "Big Mouth", "👄") { f ->
                 listOf(Spot(f.mouth, 0.06f, min(0.9f, 0.1f + f.mouthOpen * 1.2f)))
             },
+            // Stuffed chipmunk cheeks. Puff them out to stuff them fuller.
+            WarpFilter("chipmunk", "Chipmunk", "🐿️") { f ->
+                val stuffed = min(0.9f, 0.8f + f.puff * 0.1f)
+                SIDES.map { side -> Spot(Vec3(side * 0.046f, -0.036f, 0.045f), 0.048f, stuffed) }
+            },
+            // Round chubby cheeks and a double chin. Puff your cheeks for more.
+            WarpFilter("chubby", "Chubby", "🐹") { f ->
+                val round = min(0.88f, 0.7f + f.puff * 0.18f)
+                listOf(
+                    Spot(Vec3(-0.05f, -0.048f, 0.04f), 0.056f, round),
+                    Spot(Vec3(0.05f, -0.048f, 0.04f), 0.056f, round),
+                    Spot(Vec3(0f, -0.08f, 0.045f), 0.05f, 0.6f),
+                )
+            },
+            // A great big chin. Open your mouth and it gets even bigger.
+            WarpFilter("bigchin", "Big Chin", "🗿") { f ->
+                listOf(Spot(Vec3(0f, -0.07f, 0.05f), 0.062f, min(0.9f, 0.84f + f.mouthOpen * 0.06f)))
+            },
+            // Huge nostrils that flare as you breathe. Scrunch your nose to flare them wide.
+            WarpFilter("nostrils", "Nostrils", "🐽") { f ->
+                val breathe = 0.5f + 0.5f * sin(System.nanoTime() / 1e9 * 3).toFloat()
+                val flare = min(0.9f, 0.75f + f.sneer * 0.12f + breathe * 0.06f)
+                // Either side of the nose and just under its tip, measured from the nose as it is,
+                // like Big Nose, rather than from a fixed spot.
+                SIDES.map { side -> Spot(f.nose + Vec3(side * 0.013f, -0.009f, -0.009f), 0.03f, flare) }
+            },
         )
+    }
+}
+
+/** A bobblehead: it wobbles on a spring when you move. Puff your cheeks to blow it up even bigger. */
+class BigHeadFilter : WarpFilter("bighead", "Big Head", "🤯", { f ->
+    listOf(Spot(Vec3(0f, 0.02f, 0.06f), 0.14f, min(0.85f, 0.55f + f.puff * 0.35f)))
+}) {
+    // The bulge's middle on screen, chasing the head's on a spring. Render thread only.
+    private var at: Pair<Float, Float>? = null
+    private var speedX = 0f
+    private var speedY = 0f
+    private var last = 0L
+
+    override fun bend(face: Face, view: View): Bend.Spots {
+        val bend = super.bend(face, view)
+        val v = bend.values
+        val now = System.nanoTime()
+        val dt = ((now - last) / 1e9).coerceIn(0.0, 0.05).toFloat()
+        last = now
+        val (targetX, targetY) = v[0] to v[1]
+        var (x, y) = at ?: (targetX to targetY)
+        if (dt > 0) {
+            // Springy, and only a little damped, so it overshoots and wobbles before settling.
+            speedX += ((targetX - x) * 260 - speedX * 7) * dt
+            speedY += ((targetY - y) * 260 - speedY * 7) * dt
+            x += speedX * dt
+            y += speedY * dt
+        }
+        // Never so far behind that the face slips out of the bulge.
+        val behind = hypot(x - targetX, y - targetY)
+        val most = v[2] * 0.35f
+        if (behind > most) {
+            x = targetX + (x - targetX) * most / behind
+            y = targetY + (y - targetY) * most / behind
+        }
+        at = x to y
+        v[0] = x
+        v[1] = y
+        return bend
     }
 }
 

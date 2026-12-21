@@ -99,6 +99,16 @@ object Shapes {
         disc(radius, -h, -1f)
     }.build()
 
+    /** A cone with its point cut off, like SceneKit's SCNCone with a top radius: its middle at
+     *  the origin, `top` across at +y and `bottom` across at -y. */
+    fun frustum(top: Float, bottom: Float, height: Float): Mesh = Builder().apply {
+        val h = height / 2
+        // The side's normal leans up as much as the side leans in.
+        lathe(listOf(floatArrayOf(top, h, height, bottom - top), floatArrayOf(bottom, -h, height, bottom - top)))
+        disc(top, h, 1f)
+        disc(bottom, -h, -1f)
+    }.build()
+
     /** `height` includes the round caps. */
     fun capsule(radius: Float, height: Float): Mesh = Builder().apply {
         val half = (height / 2 - radius).coerceAtLeast(0f)

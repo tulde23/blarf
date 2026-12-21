@@ -76,6 +76,10 @@ class Face(
     val nose get() = middle(NOSE)
     val mouth get() = middle(LIPS)
 
+    /** The middle of the inside edge of the top or bottom lip, in face space. The bottom one goes
+     *  down with the jaw. */
+    fun lip(upper: Boolean) = middle(if (upper) UPPER_LIP else LOWER_LIP)
+
     private fun middle(ids: IntArray): Vec3 {
         var sum = Vec3.ZERO
         for (i in ids) sum += Vec3(points[i * 3], points[i * 3 + 1], points[i * 3 + 2])
@@ -87,6 +91,43 @@ class Face(
         val LEFT_EYE = intArrayOf(263, 362, 386, 374)
         val NOSE = intArrayOf(1)
         val LIPS = intArrayOf(13, 14)
+        val UPPER_LIP = intArrayOf(13)
+        val LOWER_LIP = intArrayOf(14)
+    }
+}
+
+/**
+ * Where each point of the face lands in a square picture painted on it (see Parts.faceMesh): the
+ * face seen from the front, 0.2 m wide and 0.24 m tall, centred 1 cm above the nose. So the eyes
+ * are near (0.34, 0.43) and (0.66, 0.43), the nose tip near (0.5, 0.56) and the mouth at
+ * (0.5, 0.74), from the top-left: the same layout as the iPhone's, so one picture suits both.
+ */
+object FacePicture {
+    /** Where (0.5, 0.74) is in face space: every face is moved so its mouth lands there exactly. */
+    private const val MOUTH_LEVEL = 0.01f - 0.24f * 0.24f
+
+    /** The inside edge of the lips, all the way round: the mouth's hole. */
+    private val MOUTH_HOLE = intArrayOf(78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308, 324, 318, 402, 317, 14, 87, 178, 88, 95)
+
+    /** Every point's place in the picture, two numbers each, worked out from this face as it is
+     *  now. Kept from the first frame, they make a painted picture stay on the same bit of skin as
+     *  the face moves and talks. */
+    fun spots(face: Face): FloatArray {
+        val p = face.points
+        fun inFace(i: Int) = transformPoint(face.fromCamera, Vec3(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]))
+        // Faces differ, so line the picture up on this one's real mouth.
+        var mouth = Vec3.ZERO
+        for (i in MOUTH_HOLE) mouth += inFace(i)
+        mouth *= 1f / MOUTH_HOLE.size
+        val shiftX = -mouth.x
+        val shiftY = MOUTH_LEVEL - mouth.y
+        val out = FloatArray(p.size / 3 * 2)
+        for (i in 0 until p.size / 3) {
+            val at = inFace(i)
+            out[i * 2] = 0.5f + (at.x + shiftX) / 0.2f
+            out[i * 2 + 1] = 0.5f - (at.y + shiftY - 0.01f) / 0.24f
+        }
+        return out
     }
 }
 

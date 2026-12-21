@@ -61,8 +61,10 @@ object Parts {
      *  of a hat), so props look like they wrap around the head instead of floating on it. */
     fun occluder() = Node(material = Material().apply { invisible = true }).apply { face = FaceMesh.WHOLE }
 
-    /** The face itself with its own material (holes left for the eyes and mouth). */
-    fun faceMesh(material: Material) = Node(material = material).apply { face = FaceMesh.WITH_HOLES }
+    /** The face itself with its own material (holes left for the eyes and mouth). `textured` lets
+     *  the material paint a picture on it, laid out as camera.FacePicture says. */
+    fun faceMesh(material: Material, textured: Boolean = false) =
+        Node(material = material).apply { face = if (textured) FaceMesh.PICTURE else FaceMesh.WITH_HOLES }
 
     fun ball(radius: Float, material: Material, at: Vec3) = Node(Shapes.sphere(radius), material, at)
 
@@ -181,6 +183,13 @@ object Emoji {
             textAlign = Paint.Align.CENTER
             strokeJoin = Paint.Join.ROUND
             strokeWidth = size * 0.05f
+        }
+        // A long word is shrunk to fit across, outline and all.
+        val wide = paint.measureText(text) + paint.strokeWidth
+        if (wide > size * 0.94f) {
+            val shrink = size * 0.94f / wide
+            paint.textSize *= shrink
+            paint.strokeWidth *= shrink
         }
         val y = size / 2f - (paint.fontMetrics.ascent + paint.fontMetrics.descent) / 2
         paint.style = Paint.Style.STROKE

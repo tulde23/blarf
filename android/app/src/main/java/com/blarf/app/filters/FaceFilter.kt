@@ -31,7 +31,7 @@ open class FaceFilter(
 
 /** A pass over the whole picture after the props are drawn. See Shaders.PRESENT. */
 sealed interface Bend {
-    /** Up to four round spots bulged out or pinched in. Four floats each: center x and y on
+    /** One filter's round spots, up to four, bulged out or pinched in. Four floats each: center x and y on
      *  screen (0...1 from the top-left), radius in screen heights, and strength (above 0 bulges,
      *  below 0 pinches). */
     class Spots(val values: FloatArray) : Bend

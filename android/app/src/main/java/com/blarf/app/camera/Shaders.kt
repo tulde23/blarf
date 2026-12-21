@@ -108,8 +108,9 @@ void main() {
     if (color.a < 0.004) discard;
 }"""
 
-    /** Room for four funhouse filters at once, of up to four spots each. */
-    const val SPOTS = 16
+    /** Room for eight funhouse filters at once (the most that can be worn), of up to four spots
+     *  each. */
+    const val SPOTS = 32
 
     /** Puts the finished picture on screen, bent if the filter says so. The same arithmetic as
      *  the iPhone's Warp.metal. */
